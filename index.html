@@ -114,6 +114,16 @@
 
   .overlay{position:fixed;inset:0;z-index:50;background:#000d;display:none;overflow-y:auto}
   .overlay.open{display:block}
+  /* "Unsaved changes" confirmation */
+  .confirm-leave{position:fixed;inset:0;z-index:70;background:#000b;display:none;align-items:center;justify-content:center;padding:24px}
+  .confirm-leave.open{display:flex}
+  .confirm-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;max-width:360px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 50px #000c}
+  .confirm-box h3{margin:0 0 10px;font-size:21px;color:var(--gold)}
+  .confirm-box p{margin:0 0 20px;font-size:16px;line-height:1.5;color:var(--text)}
+  .confirm-btns{display:flex;gap:11px}
+  .confirm-btns button{flex:1;padding:15px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+  .confirm-cancel{background:#3a2e22;color:#e9dcc5;border:1px solid var(--line)}
+  .confirm-save{background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));color:#2b1a10;border:none}
   .sheet{background:var(--bg2);min-height:100%;max-width:680px;margin:0 auto;padding:calc(14px + var(--safe-top)) 18px calc(34px + var(--safe-bottom))}
   .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;position:sticky;top:0;background:var(--bg2);padding:8px 0 10px;z-index:5}
   .sheet-head h2{margin:0;font-size:18px}
@@ -609,6 +619,18 @@
   </div>
 </div>
 
+<!-- "Unsaved changes" confirmation for the editor -->
+<div class="confirm-leave" id="leaveOverlay">
+  <div class="confirm-box">
+    <h3>Cigar Not Saved</h3>
+    <p>You've started this cigar but haven't saved it. If you leave now, what you entered will be lost.</p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" id="leaveWithout">Cancel</button>
+      <button class="confirm-save" id="leaveSave">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- Detail -->
 <div class="overlay" id="detailOverlay">
   <div class="sheet">
@@ -846,7 +868,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-48";
+  const APP_VERSION = "2026.11.28-49";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -895,6 +917,7 @@
   let cigars = [];
   let wishlist = [];
   let editingId = null;
+  let editorBaseline = "";   // snapshot of the form when the editor opened, to detect unsaved changes
   let photoBand = null, photoCigar = null;   // {blob} new uploads, or {path} existing, or null
   let currentRating = 0, currentProfile = 0, currentPrice = 0, currentQty = 0, currentFav = false;
   let favFilter = false;
@@ -1053,7 +1076,7 @@
       $("#userLine").textContent = "Your pocket humidor";
       $("#menuUser").innerHTML = "";
       $("#list").innerHTML="";
-      $("#editorOverlay").classList.remove("open");
+      $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
       $("#detailOverlay").classList.remove("open");
       $("#wishlistOverlay").classList.remove("open"); wishlist=[];
       $("#helpOverlay").classList.remove("open");
@@ -1359,7 +1382,7 @@
       [band_path,cigar_path].forEach(p=>{ if(p&&photoURLs.has(p)){ URL.revokeObjectURL(photoURLs.get(p)); photoURLs.delete(p); } });
       const i=cigars.findIndex(c=>c.id===id);
       if(i>-1) cigars[i]=Object.assign(cigars[i],row); else cigars.unshift(row);
-      render(); closeEditor(); toast("Saved ✓");
+      render(); forceCloseEditor(); toast("Saved ✓");
     }catch(err){
       toast((err&&err.message)||"Couldn't save");
     }finally{ btn.disabled=false; btn.textContent="Save Cigar"; }
@@ -1375,7 +1398,7 @@
       const { error } = await sb.from("cigars").delete().eq("id",editingId);
       if(error) throw error;
       cigars=cigars.filter(x=>x.id!==editingId);
-      render(); closeEditor(); toast("Deleted");
+      render(); forceCloseEditor(); toast("Deleted");
     }catch(err){ toast((err&&err.message)||"Couldn't delete"); }
   }
 
@@ -1453,8 +1476,32 @@
     $("#f_notes").value=c?c.notes||"":"";
     $("#detailOverlay").classList.remove("open");
     const ov=$("#editorOverlay"); ov.classList.add("open"); ov.scrollTop=0;
+    editorBaseline = editorSnapshot();   // remember the starting state
   }
-  function closeEditor(){ $("#editorOverlay").classList.remove("open"); editingId=null; }
+  // A text fingerprint of everything in the editor, so we can tell if anything changed.
+  function editorSnapshot(){
+    const fillers=[...document.querySelectorAll("#fillerGrid input:checked")].map(c=>c.value).join(",");
+    const ph=p=> p ? (p.blob ? "blob:"+(p.blob.size||0) : "path:"+(p.path||"")) : "";
+    return JSON.stringify([
+      $("#f_brand").value, $("#f_name").value, $("#f_size").value, $("#f_length").value,
+      $("#f_origin").value, $("#f_wrapper").value, $("#f_binder").value, fillers, $("#f_notes").value,
+      currentRating, currentProfile, currentPrice, currentFav?1:0,
+      ph(photoBand), ph(photoCigar)
+    ]);
+  }
+  function editorDirty(){
+    return $("#editorOverlay").classList.contains("open") && editorSnapshot() !== editorBaseline;
+  }
+  // Guarded close: if there are unsaved changes, ask first.
+  function closeEditor(){
+    if(editorDirty()){ $("#leaveOverlay").classList.add("open"); return; }
+    forceCloseEditor();
+  }
+  function forceCloseEditor(){
+    $("#leaveOverlay").classList.remove("open");
+    $("#editorOverlay").classList.remove("open");
+    editingId=null; editorBaseline="";
+  }
 
   /* Type-or-pick dropdown (works where <datalist> fails on iOS Safari) */
   function initCombos(){
@@ -2110,6 +2157,11 @@
   $("#nearMeBtn").addEventListener("click",nearMe);
   $("#shopSearch").addEventListener("input",renderShops);
   $("#editCancel").addEventListener("click",closeEditor);
+  // "Cigar Not Saved" dialog: Save saves it; Cancel leaves without saving;
+  // tapping the dark area just dismisses the dialog and keeps editing.
+  $("#leaveSave").addEventListener("click",()=>{ $("#leaveOverlay").classList.remove("open"); saveCigar(); });
+  $("#leaveWithout").addEventListener("click",forceCloseEditor);
+  $("#leaveOverlay").addEventListener("click",e=>{ if(e.target===$("#leaveOverlay")) $("#leaveOverlay").classList.remove("open"); });
   initCombos();
   $("#scanBtn").addEventListener("click",scanBand);
   $("#saveBtn").addEventListener("click",saveCigar);
@@ -2187,7 +2239,10 @@
   $("#payRetryBtn").addEventListener("click",()=>{ if(session) enterApp(session); });
   $("#paySignOut").addEventListener("click",(e)=>{ e.preventDefault(); logout(); });
 
-  window.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail(); } });
+  window.addEventListener("keydown",e=>{ if(e.key==="Escape"){
+    if($("#leaveOverlay").classList.contains("open")){ $("#leaveOverlay").classList.remove("open"); return; }
+    closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail();
+  } });
   window.addEventListener("pagehide",freePhotoURLs);
 
   /* ---------------- Admin ---------------- */
