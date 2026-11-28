@@ -3,7 +3,7 @@
 Plain-English notebook for the Cigar Log app. You don't need to be technical to use
 this — it's just so you always know what things are and where to find them.
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-28_
 
 ---
 
@@ -91,6 +91,13 @@ _Last updated: 2026-11-27_
     email it). **Import cigars (CSV)** reads a spreadsheet back in (same format Export
     makes; lenient about column names). _(Setup: `supabase-wishlist.sql` for the wish
     list; import/export need no setup.)_
+13. **In-app Help screen** (⋮ menu → **❓ Help & how-to**): ten tap-to-open
+    topics with big, readable text — what the app is, adding a cigar, the log,
+    ratings, wish list, shops, share/import/export, home-screen install, privacy,
+    and troubleshooting. Replaced the old one-paragraph "About" pop-up.
+    Also fixed: on a phone, dropdown lists (Origin/Wrapper/Binder) now pick an
+    option only on a real **tap**, so dragging to scroll the list no longer
+    closes it, and the list shows a visible scrollbar. _(No setup needed.)_
 
 > Note: a service worker was tried for auto-updates but **removed** — it caused blank
 > screens and refresh loops. The app now loads straight from the web every time.
