@@ -20,7 +20,7 @@
       if(p){ try{ localStorage.setItem("cigar_theme", p); }catch(e){} }
       var t = p || (function(){ try{ return localStorage.getItem("cigar_theme"); }catch(e){ return ""; } })() || "";
       if(t && t!=="brown"){ document.documentElement.setAttribute("data-theme", t); }
-      var barColors = { brown:"#1f140d", blue:"#0e1522" };
+      var barColors = { brown:"#1f140d", blue:"#0e1522", purple:"#17101f", red:"#1d1010", green:"#0e1a12" };
       var m = document.getElementById("themeColorMeta") || document.querySelector('meta[name=theme-color]');
       if(m && barColors[t]) m.setAttribute("content", barColors[t]);
     }catch(e){}
@@ -54,6 +54,36 @@
     --danger:#e06a6a;
     --ink:#0c1a2b; --field:#101b2b; --bar:#101b2b; --bg-top:#17304f; --thumb:#081321;
     --card-line:#cdd9ea;
+  }
+  /* ---- Theme: Purple ---- */
+  :root[data-theme="purple"]{
+    --bg:#17101f; --bg2:#1e1629; --panel:#231a30; --panel2:#2c2039;
+    --line:#43335a; --line-soft:#332648;
+    --gold:#9a6ad6; --gold-dim:#7a49b8; --gold-soft:#b78ee8;
+    --text:#efe9f8; --muted:#bda8d4; --faint:#897a9f;
+    --danger:#e06a6a;
+    --ink:#190f26; --field:#1b1327; --bar:#1b1327; --bg-top:#2e1d4a; --thumb:#120b1c;
+    --card-line:#ddd0ea;
+  }
+  /* ---- Theme: Red ---- */
+  :root[data-theme="red"]{
+    --bg:#1d1010; --bg2:#271616; --panel:#2e1a1a; --panel2:#3a2121;
+    --line:#5a3333; --line-soft:#472626;
+    --gold:#d75757; --gold-dim:#b63a3a; --gold-soft:#ec8484;
+    --text:#f8ebeb; --muted:#d4a8a8; --faint:#a07e7e;
+    --danger:#e8863a;
+    --ink:#231010; --field:#251313; --bar:#251313; --bg-top:#4a1f1f; --thumb:#1a0c0c;
+    --card-line:#ead0d0;
+  }
+  /* ---- Theme: Green ---- */
+  :root[data-theme="green"]{
+    --bg:#0e1a12; --bg2:#12241a; --panel:#13291d; --panel2:#1a3326;
+    --line:#2c4f39; --line-soft:#22402e;
+    --gold:#4caf6a; --gold-dim:#2f8f4e; --gold-soft:#78ca90;
+    --text:#e8f6ec; --muted:#a8d0b4; --faint:#7ea08a;
+    --danger:#e06a6a;
+    --ink:#0c1c12; --field:#101f16; --bar:#101f16; --bg-top:#173f28; --thumb:#081a0f;
+    --card-line:#cfe6d6;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -186,6 +216,15 @@
   .help-body li{margin:6px 0}
   .help-body b{color:var(--ink)}
   .help-tip{background:#f3e9d7;border-radius:10px;padding:11px 13px;margin:0 0 11px;font-size:15px;color:#5a3f26}
+  /* Theme picker */
+  .theme-grid{display:flex;flex-direction:column;gap:12px}
+  .theme-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--text);font-size:18px;font-weight:700}
+  .theme-card .tc-swatch{flex:0 0 auto;width:54px;height:54px;border-radius:12px;border:1px solid #0004;display:flex;align-items:center;justify-content:center}
+  .theme-card .tc-dot{width:22px;height:22px;border-radius:7px;box-shadow:0 1px 3px #0006}
+  .theme-card .tc-name{flex:1}
+  .theme-card .tc-check{opacity:0;color:var(--gold);font-size:22px;font-weight:800}
+  .theme-card.selected{border-color:var(--gold)}
+  .theme-card.selected .tc-check{opacity:1}
   .wish-item{background:#ffffff;border:1px solid var(--card-line);color:var(--ink);border-radius:14px;padding:13px 15px;margin-bottom:12px}
   .wish-item .wi-brand{font-size:13px;color:#9a7418;font-weight:600}
   .wish-item .wi-name{font-size:19px;font-weight:700;line-height:1.2}
@@ -407,6 +446,7 @@
       <button id="wishBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.4l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17.8l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></span>Wish list</button>
       <button id="installBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v5M9.5 10h5"/></svg></span>Add to Home Screen</button>
       <button id="helpBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 2.4"/><path d="M12 17h.01"/></svg></span>Help</button>
+      <button id="themeBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-.9.8-1.6 1.7-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg></span>Color theme</button>
       <button id="exportBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>Export</button>
       <button id="importBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg></span>Import</button>
       <hr>
@@ -863,6 +903,25 @@
   </div>
 </div>
 
+<!-- Color theme picker -->
+<div class="overlay" id="themeOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="sheet-btn" id="themeClose">‹ Back</button>
+      <h2>Color Theme</h2>
+      <span style="width:52px"></span>
+    </div>
+    <p class="help-intro">Pick a look for the app. Your choice is saved on this device.</p>
+    <div class="theme-grid" id="themeGrid">
+      <button class="theme-card" data-theme="brown"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#33200f,#1f140d)"><span class="tc-dot" style="background:linear-gradient(180deg,#e7c074,#b7872f)"></span></span><span class="tc-name">Classic Brown</span><span class="tc-check">✓</span></button>
+      <button class="theme-card" data-theme="blue"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#17304f,#0e1522)"><span class="tc-dot" style="background:linear-gradient(180deg,#7cb4ec,#2f6fb7)"></span></span><span class="tc-name">Blue</span><span class="tc-check">✓</span></button>
+      <button class="theme-card" data-theme="purple"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#2e1d4a,#17101f)"><span class="tc-dot" style="background:linear-gradient(180deg,#b78ee8,#7a49b8)"></span></span><span class="tc-name">Purple</span><span class="tc-check">✓</span></button>
+      <button class="theme-card" data-theme="red"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#4a1f1f,#1d1010)"><span class="tc-dot" style="background:linear-gradient(180deg,#ec8484,#b63a3a)"></span></span><span class="tc-name">Red</span><span class="tc-check">✓</span></button>
+      <button class="theme-card" data-theme="green"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#173f28,#0e1a12)"><span class="tc-dot" style="background:linear-gradient(180deg,#78ca90,#2f8f4e)"></span></span><span class="tc-name">Green</span><span class="tc-check">✓</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- Hidden file picker for CSV import -->
 <input type="file" id="importFile" accept=".csv,text/csv,text/plain" style="display:none">
 
@@ -907,7 +966,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-65";
+  const APP_VERSION = "2026.11.28-66";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1118,7 +1177,7 @@
       $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
       $("#detailOverlay").classList.remove("open");
       $("#wishlistOverlay").classList.remove("open"); wishlist=[];
-      $("#helpOverlay").classList.remove("open");
+      $("#helpOverlay").classList.remove("open"); $("#themeOverlay").classList.remove("open");
       $("#payOverlay").classList.remove("open");
       $("#trialBar").style.display="none";
       $("#countPill").textContent="0";
@@ -2125,6 +2184,25 @@
   }
   function openHelp(){ $("#helpOverlay").classList.add("open"); $("#helpOverlay").scrollTop=0; }
   function closeHelp(){ $("#helpOverlay").classList.remove("open"); }
+  /* ---- Color theme ---- */
+  const THEME_BARS = { brown:"#1f140d", blue:"#0e1522", purple:"#17101f", red:"#1d1010", green:"#0e1a12" };
+  function currentTheme(){ return document.documentElement.getAttribute("data-theme") || "brown"; }
+  function applyTheme(name){
+    name = name || "brown";
+    if(name==="brown") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", name);
+    try{ localStorage.setItem("cigar_theme", name); }catch(e){}
+    const m=$("#themeColorMeta"); if(m && THEME_BARS[name]) m.setAttribute("content", THEME_BARS[name]);
+    markTheme();
+  }
+  function markTheme(){
+    const cur=currentTheme();
+    document.querySelectorAll("#themeGrid .theme-card").forEach(c=>{
+      c.classList.toggle("selected", c.dataset.theme===cur);
+    });
+  }
+  function openThemePicker(){ markTheme(); $("#themeOverlay").classList.add("open"); $("#themeOverlay").scrollTop=0; }
+  function closeThemePicker(){ $("#themeOverlay").classList.remove("open"); }
   function about(){
     alert(
 "Cigar Log — your pocket humidor\n\n"+
@@ -2269,6 +2347,9 @@
   window.addEventListener("appinstalled",()=>{ const b=$("#installBar"); if(b) b.style.display="none"; deferredInstall=null; toast("Added to your home screen ✓"); });
   $("#helpBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openHelp(); });
   $("#helpClose").addEventListener("click",closeHelp);
+  $("#themeBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openThemePicker(); });
+  $("#themeClose").addEventListener("click",closeThemePicker);
+  $("#themeGrid").addEventListener("click",e=>{ const c=e.target.closest(".theme-card"); if(c) applyTheme(c.dataset.theme); });
   $("#logoutBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); logout(); });
   $("#adminBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openAdmin(); });
   $("#adminClose").addEventListener("click",closeAdmin);
@@ -2280,7 +2361,7 @@
 
   window.addEventListener("keydown",e=>{ if(e.key==="Escape"){
     if($("#leaveOverlay").classList.contains("open")){ $("#leaveOverlay").classList.remove("open"); return; }
-    closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail();
+    closeThemePicker(); closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail();
   } });
   window.addEventListener("pagehide",freePhotoURLs);
 
