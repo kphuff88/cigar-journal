@@ -41,12 +41,13 @@ begin
   perform net.http_post(
     url := 'https://ntfy.sh',
     body := jsonb_build_object(
-      'topic',   'REPLACE-WITH-YOUR-SECRET-CODE',
-      'title',   'New Huffman''s Cigar Log message',
-      'message', coalesce(new.message,'')
-                 || case when coalesce(new.reply_email,'') <> ''
-                         then E'\n\nReply to: ' || new.reply_email else '' end,
-      'tags',    jsonb_build_array('envelope')
+      'topic',    'REPLACE-WITH-YOUR-SECRET-CODE',
+      'title',    'New Huffman''s Cigar Log message',
+      'message',  coalesce(new.message,'')
+                  || case when coalesce(new.reply_email,'') <> ''
+                          then E'\n\nReply to: ' || new.reply_email else '' end,
+      'priority', 5,
+      'tags',     jsonb_build_array('envelope')
     ),
     headers := '{"Content-Type":"application/json"}'::jsonb
   );
