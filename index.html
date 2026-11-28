@@ -1051,7 +1051,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-79";
+  const APP_VERSION = "2026.11.28-80";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2372,6 +2372,7 @@
   $("#leaveSave").addEventListener("click",()=>{ $("#leaveOverlay").classList.remove("open"); saveCigar(); });
   $("#leaveWithout").addEventListener("click",forceCloseEditor);
   $("#leaveOverlay").addEventListener("click",e=>{ if(e.target===$("#leaveOverlay")) $("#leaveOverlay").classList.remove("open"); });
+  applyOptions(DEFAULT_OPTIONS);   // start combos with the current built-in lists; the DB (loadOptions) overrides if present
   initCombos();
   $("#scanBtn").addEventListener("click",scanBand);
   $("#saveBtn").addEventListener("click",saveCigar);
