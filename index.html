@@ -31,9 +31,9 @@
   :root{
     /* ---- Default theme: Classic Brown ---- */
     --bg:#1f140d; --bg2:#2a1a11; --panel:#2d1d13; --panel2:#352417;
-    --line:#6b4d2e; --line-soft:#543a22;
-    --gold:#eab94f; --gold-dim:#b7872f; --gold-soft:#e7c074;
-    --text:#f4e9db; --muted:#c7b093; --faint:#9a8568;
+    --line:#8a6840; --line-soft:#6e4e30;
+    --gold:#f6c95f; --gold-dim:#b7872f; --gold-soft:#f0d089;
+    --text:#f4e9db; --muted:#d8c3a3; --faint:#ab9678;
     --danger:#c8583f; --radius:16px;
     /* Surfaces that used to be hardcoded, now themeable */
     --ink:#2b1a10;        /* dark text/symbols shown on the accent (gold) buttons */
@@ -48,9 +48,9 @@
   /* ---- Theme: Blue ---- */
   :root[data-theme="blue"]{
     --bg:#0e1522; --bg2:#121d2f; --panel:#132236; --panel2:#1a2b42;
-    --line:#466690; --line-soft:#34527a;
-    --gold:#73acee; --gold-dim:#2f6fb7; --gold-soft:#7cb4ec;
-    --text:#e8f0fb; --muted:#aec4e0; --faint:#8299b6;
+    --line:#6a93c4; --line-soft:#4e7bb0;
+    --gold:#9fccff; --gold-dim:#2f6fb7; --gold-soft:#a6d0ff;
+    --text:#e8f0fb; --muted:#c8dcf5; --faint:#9db5d2;
     --danger:#e06a6a;
     --ink:#0c1a2b; --field:#101b2b; --bar:#101b2b; --bg-top:#17304f; --thumb:#081321;
     --card-line:#cdd9ea;
@@ -58,9 +58,9 @@
   /* ---- Theme: Purple ---- */
   :root[data-theme="purple"]{
     --bg:#17101f; --bg2:#1e1629; --panel:#231a30; --panel2:#2c2039;
-    --line:#634d85; --line-soft:#4a3869;
-    --gold:#b488e8; --gold-dim:#7a49b8; --gold-soft:#b78ee8;
-    --text:#efe9f8; --muted:#cdb8e2; --faint:#9c8ab0;
+    --line:#866bb0; --line-soft:#6a5090;
+    --gold:#caa6f5; --gold-dim:#7a49b8; --gold-soft:#cdabf5;
+    --text:#efe9f8; --muted:#dcc8ee; --faint:#ad9bc2;
     --danger:#e06a6a;
     --ink:#190f26; --field:#1b1327; --bar:#1b1327; --bg-top:#2e1d4a; --thumb:#120b1c;
     --card-line:#ddd0ea;
@@ -68,9 +68,9 @@
   /* ---- Theme: Red ---- */
   :root[data-theme="red"]{
     --bg:#1d1010; --bg2:#271616; --panel:#2e1a1a; --panel2:#3a2121;
-    --line:#854d4d; --line-soft:#623636;
-    --gold:#ef8585; --gold-dim:#b63a3a; --gold-soft:#ec8484;
-    --text:#f8ebeb; --muted:#e0b6b6; --faint:#b08c8c;
+    --line:#b06a6a; --line-soft:#8a4e4e;
+    --gold:#ff9e9e; --gold-dim:#b63a3a; --gold-soft:#ffa3a3;
+    --text:#f8ebeb; --muted:#eec6c6; --faint:#c09c9c;
     --danger:#e8863a;
     --ink:#231010; --field:#251313; --bar:#251313; --bg-top:#4a1f1f; --thumb:#1a0c0c;
     --card-line:#ead0d0;
@@ -78,9 +78,9 @@
   /* ---- Theme: Green ---- */
   :root[data-theme="green"]{
     --bg:#0e1a12; --bg2:#12241a; --panel:#13291d; --panel2:#1a3326;
-    --line:#437053; --line-soft:#315f44;
-    --gold:#6ccb8a; --gold-dim:#2f8f4e; --gold-soft:#78ca90;
-    --text:#e8f6ec; --muted:#b6dcc2; --faint:#8caf98;
+    --line:#5e9a74; --line-soft:#478a62;
+    --gold:#8fe3a9; --gold-dim:#2f8f4e; --gold-soft:#90e0a6;
+    --text:#e8f6ec; --muted:#c6ecd2; --faint:#9cc0a8;
     --danger:#e06a6a;
     --ink:#0c1c12; --field:#101f16; --bar:#101f16; --bg-top:#173f28; --thumb:#081a0f;
     --card-line:#cfe6d6;
@@ -94,7 +94,7 @@
     padding-bottom:calc(96px + var(--safe-bottom));
     -webkit-text-size-adjust:100%;
   }
-  header{position:sticky;top:0;z-index:20;padding:calc(15px + var(--safe-top)) 18px 13px;background:linear-gradient(180deg,#2a1a11 0%,#2a1a11f2 72%,#2a1a1100 100%);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  header{position:sticky;top:0;z-index:20;padding:calc(15px + var(--safe-top)) 18px 13px;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg2) 72%,transparent 100%);display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brandmark{display:flex;align-items:center;gap:10px}
   .brandmark .mark{width:36px;height:36px;border-radius:9px;flex:0 0 auto;object-fit:cover;box-shadow:0 2px 6px #0006}
   header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.3px}
@@ -966,7 +966,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-67";
+  const APP_VERSION = "2026.11.28-68";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
