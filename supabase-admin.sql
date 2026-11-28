@@ -51,8 +51,9 @@ select v.category, v.value, v.sort_order from (values
   ('wrapper','Cameroon',5),('wrapper','Sumatra',6),('wrapper','San Andrés',7),('wrapper','Criollo',8),
   ('wrapper','Brazilian',9),('wrapper','PA Broadleaf',10),
   ('binder','Connecticut Shade',1),('binder','Connecticut Broadleaf',2),('binder','Habano',3),('binder','Corojo',4),
-  ('binder','Cameroon',5),('binder','Sumatra',6),('binder','San Andrés',7),('binder','Criollo',8),
-  ('binder','Brazilian',9),('binder','PA Broadleaf',10),
+  ('binder','Criollo',5),('binder','Sumatra',6),('binder','San Andrés',7),('binder','Cameroon',8),
+  ('binder','Brazilian',9),('binder','Indonesian',10),('binder','Nicaraguan',11),('binder','Dominican',12),
+  ('binder','Honduran',13),('binder','PA Broadleaf',14),
   ('filler','Ligero',1),('filler','Seco',2),('filler','Viso',3),('filler','Nicaragua',4),
   ('filler','Dominican',5),('filler','Honduras',6),('filler','Mexican',7),('filler','Pennsylvania',8)
 ) as v(category,value,sort_order)
