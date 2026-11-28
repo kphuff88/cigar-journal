@@ -46,7 +46,7 @@ begin
       'message',  coalesce(new.message,'')
                   || case when coalesce(new.reply_email,'') <> ''
                           then E'\n\nReply to: ' || new.reply_email else '' end,
-      'priority', 5,
+      'priority', 4,
       'tags',     jsonb_build_array('envelope')
     ),
     headers := '{"Content-Type":"application/json"}'::jsonb
