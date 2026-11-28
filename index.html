@@ -1052,7 +1052,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-81";
+  const APP_VERSION = "2026.11.28-82";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1247,7 +1247,7 @@
       if(s.user.id === loadedUserId) return;
       loadedUserId = s.user.id;
       username = (s.user.user_metadata && s.user.user_metadata.username) || (s.user.email||"").split("@")[0];
-      $("#userLine").textContent = "@"+username;
+      $("#userLine").textContent = "Your pocket humidor";
       $("#menuUser").innerHTML = `Signed in as <b>${esc(username)}</b>`;
       $("#gateOverlay").classList.remove("open");
       $("#authPass").value="";
