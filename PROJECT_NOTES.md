@@ -91,6 +91,11 @@ _Last updated: 2026-11-28_
     email it). **Import cigars (CSV)** reads a spreadsheet back in (same format Export
     makes; lenient about column names). _(Setup: `supabase-wishlist.sql` for the wish
     list; import/export need no setup.)_
+13. **Color themes** (⋮ menu → **Color theme**): pick from **Classic Brown, Blue,
+    Purple, Red, or Green**. Each theme recolors the whole app (the brown/gold
+    becomes a dark shade + accent of the chosen color). The choice is saved per
+    device. The in-app logo sits on a neutral charcoal square so it fits every
+    theme. _(No setup needed.)_
 13. **In-app Help screen** (⋮ menu → **❓ Help & how-to**): ten tap-to-open
     topics with big, readable text — what the app is, adding a cigar, the log,
     ratings, wish list, shops, share/import/export, home-screen install, privacy,
