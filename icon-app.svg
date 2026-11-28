@@ -50,12 +50,12 @@
     <circle cx="140" cy="256" r="52" fill="url(#glow)"/>
 
     <!-- plump tapered cigar body: rounded burn end (left), point at the head (right) -->
-    <path d="M190,210 C 252,202 332,206 390,226 C 412,234 421,246 421,256
-             C 421,266 412,278 390,286 C 332,306 252,310 190,302
-             C 184,286 182,272 182,256 C 182,240 184,226 190,210 Z" fill="url(#body)"/>
+    <path d="M190,211 C 268,203 360,206 432,226 C 456,234 470,246 470,256
+             C 470,266 456,278 432,286 C 360,306 268,309 190,301
+             C 184,286 182,272 182,256 C 182,240 184,226 190,211 Z" fill="url(#body)"/>
     <!-- lengthwise sheen + core shadow to round the cylinder -->
-    <path d="M210,222 C 290,216 352,222 398,240" fill="none" stroke="#ffffff" stroke-width="13" opacity="0.18" stroke-linecap="round" filter="url(#soft)"/>
-    <path d="M210,290 C 290,296 352,290 398,272" fill="none" stroke="#000000" stroke-width="12" opacity="0.15" stroke-linecap="round" filter="url(#soft)"/>
+    <path d="M210,222 C 300,215 390,221 446,242" fill="none" stroke="#ffffff" stroke-width="13" opacity="0.18" stroke-linecap="round" filter="url(#soft)"/>
+    <path d="M210,290 C 300,297 390,290 446,270" fill="none" stroke="#000000" stroke-width="12" opacity="0.15" stroke-linecap="round" filter="url(#soft)"/>
 
     <!-- grey ash chunk over the burn end -->
     <path d="M198,212 C 172,210 148,214 136,222 C 128,230 126,246 126,256
@@ -77,9 +77,8 @@
     <rect x="310" y="206" width="44" height="100" rx="11" fill="url(#band)"/>
     <rect x="316" y="212" width="32" height="11" rx="5.5" fill="#ffffff" opacity="0.28" filter="url(#soft)"/>
     <rect x="314" y="290" width="36" height="9" rx="4.5" fill="#000000" opacity="0.22" filter="url(#soft)"/>
-    <!-- oval emblem -->
-    <ellipse cx="332" cy="256" rx="12" ry="21" fill="none" stroke="#7a5a12" stroke-width="3.5"/>
-    <ellipse cx="332" cy="256" rx="5.5" ry="8" fill="#7a5a12" opacity="0.85"/>
+    <!-- CL monogram -->
+    <text x="332" y="257" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" letter-spacing="1" fill="#5c3f0d">CL</text>
   </g>
 
   <!-- smoke rising from the cherry -->
