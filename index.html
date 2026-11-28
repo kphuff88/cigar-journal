@@ -871,7 +871,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-50";
+  const APP_VERSION = "2026.11.28-51";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2258,7 +2258,7 @@
   }
   async function checkAdmin(){
     try{ const d = await adminCall("whoami"); isAdminUser = !!(d && d.admin); }catch(e){ isAdminUser=false; }
-    const b=$("#adminBtn"); if(b) b.style.display = isAdminUser ? "block" : "none";
+    const b=$("#adminBtn"); if(b) b.style.display = isAdminUser ? "flex" : "none";
   }
   function openAdmin(){ const ov=$("#adminOverlay"); ov.classList.add("open"); ov.scrollTop=0; loadAdmin(); }
   function closeAdmin(){ $("#adminOverlay").classList.remove("open"); }
