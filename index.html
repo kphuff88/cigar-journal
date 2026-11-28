@@ -133,8 +133,13 @@
   .scan-btn:active{filter:brightness(.95)}
   .scan-btn:disabled{opacity:.65;cursor:default}
 
-  .main-controls{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
+  .main-controls{display:flex;gap:10px;align-items:stretch;margin:0 0 8px}
   .main-controls .cigar-jump{flex:1;margin:0}
+  .list-filters{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
+  .list-filters input,.list-filters select{min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);font-size:15px}
+  .list-filters input{flex:1.3}
+  .list-filters select{flex:1}
+  .list-filters input:focus,.list-filters select:focus{outline:2px solid var(--gold-dim)}
   .fav-chip{flex:0 0 auto;background:var(--field);border:2px solid var(--gold-dim);color:var(--accent-text);border-radius:12px;padding:0 15px;font-size:24px;cursor:pointer;display:flex;align-items:center}
   .fav-chip.on{color:var(--neon);border-color:var(--neon);box-shadow:0 0 11px -2px var(--neon)}
   .smiley{width:1.05em;height:1.05em;display:inline-block;vertical-align:-0.18em}
@@ -483,6 +488,19 @@
   <div class="main-controls">
     <select id="cigarJump" class="cigar-jump"><option value="">Jump to a cigar…</option></select>
     <button id="favFilterBtn" class="fav-chip" title="Show favorites only" aria-label="Show favorites only"><svg class="smiley" viewBox="0 0 24 24" fill="url(#flameGrad)" stroke="#a8300f" stroke-width="0.5" stroke-linejoin="round"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z"/></svg></button>
+  </div>
+  <div class="list-filters">
+    <input id="listSearch" type="search" placeholder="Search brand or name…" autocomplete="off" aria-label="Search cigars">
+    <select id="sortSelect" aria-label="Sort cigars">
+      <option value="favorites">🔥 Favorites only</option>
+      <option value="newest" selected>Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="rating">Highest rated</option>
+      <option value="name">Name (A–Z)</option>
+      <option value="brand">Brand (A–Z)</option>
+      <option value="price">Price (low → high)</option>
+      <option value="strength">Strength (mild → full)</option>
+    </select>
   </div>
   <div class="grid" id="list"></div>
 </main>
@@ -1146,7 +1164,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-96";
+  const APP_VERSION = "2026.11.28-97";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1198,7 +1216,28 @@
   let editorBaseline = "";   // snapshot of the form when the editor opened, to detect unsaved changes
   let photoBand = null, photoCigar = null;   // {blob} new uploads, or {path} existing, or null
   let currentRating = 0, currentProfile = 0, currentPrice = 0, currentQty = 0, currentFav = false;
-  let favFilter = false;
+  let sortMode = 'newest';   // sortSelect value; 'favorites' also filters to favorites
+  let searchTerm = '';
+  function sortItems(items){
+    const n=v=>(+v||0);
+    const s=(a,b)=>((a||'')+'').toLowerCase().localeCompare(((b||'')+'').toLowerCase());
+    const byDate=(a,b,dir)=>dir*((a.created_at||'').localeCompare(b.created_at||''));
+    if(sortMode==='oldest') items.sort((a,b)=>byDate(a,b,1));
+    else if(sortMode==='rating') items.sort((a,b)=>n(b.rating)-n(a.rating)||byDate(a,b,-1));
+    else if(sortMode==='name') items.sort((a,b)=>s(a.name,b.name)||s(a.brand,b.brand));
+    else if(sortMode==='brand') items.sort((a,b)=>s(a.brand,b.brand)||s(a.name,b.name));
+    else if(sortMode==='price') items.sort((a,b)=>n(a.price)-n(b.price)||byDate(a,b,-1));
+    else if(sortMode==='strength') items.sort((a,b)=>n(a.profile)-n(b.profile)||byDate(a,b,-1));
+    else items.sort((a,b)=>byDate(a,b,-1));   // newest (and favorites view)
+    return items;
+  }
+  function currentList(){
+    let items=cigars.slice();
+    if(sortMode==='favorites') items=items.filter(c=>c.favorite);
+    const q=searchTerm.trim().toLowerCase();
+    if(q) items=items.filter(c=>((c.brand||'')+' '+(c.name||'')+' '+(c.flavors||'')).toLowerCase().includes(q));
+    return sortItems(items);
+  }
   let authMode = "login";
   const photoURLs = new Map();   // storage path -> objectURL
   let shops = [], myLoc = null, shopEditingId = null, shopLoc = null;
@@ -1349,7 +1388,7 @@
     }else{
       username=""; loadedUserId=null; cigars=[]; freePhotoURLs();
       isAdminUser=false; { const ab=$("#adminBtn"); if(ab) ab.style.display="none"; } $("#adminOverlay").classList.remove("open");
-      favFilter=false; const fb=$("#favFilterBtn"); if(fb) fb.classList.remove("on");
+      sortMode='newest'; searchTerm=''; { const ss=$("#sortSelect"); if(ss) ss.value='newest'; const ls=$("#listSearch"); if(ls) ls.value=''; const fb=$("#favFilterBtn"); if(fb) fb.classList.remove("on"); }
       $("#menuUser").innerHTML = "";
       $("#list").innerHTML="";
       $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
@@ -1693,14 +1732,15 @@
   }
   function render(){
     populateJump();
-    let items=cigars.slice();
-    if(favFilter) items=items.filter(c=>c.favorite);
+    const items=currentList();
     $("#countPill").textContent=cigars.length;
     const list=$("#list");
     if(!items.length){
-      list.innerHTML = favFilter
-        ? `<div class="empty"><div class="big" style="color:var(--gold-dim)">${FLAME}</div><p>No favorites yet — open a cigar and mark it a favorite.</p></div>`
-        : `<div class="empty"><div class="big">🚬</div><p><b>No cigars logged yet.</b></p><p>Tap <b>Add Cigar</b> to snap the band and the cigar, rate it, and jot your notes.</p></div>`;
+      list.innerHTML = searchTerm.trim()
+        ? `<div class="empty"><div class="big">🔍</div><p>No cigars match “${esc(searchTerm.trim())}”.</p></div>`
+        : sortMode==='favorites'
+          ? `<div class="empty"><div class="big">${FLAME}</div><p>No favorites yet — open a cigar and mark it a favorite.</p></div>`
+          : `<div class="empty"><div class="big">🚬</div><p><b>No cigars logged yet.</b></p><p>Tap <b>Add Cigar</b> to snap the band and the cigar, rate it, and jot your notes.</p></div>`;
       return;
     }
     list.innerHTML=items.map(c=>{
@@ -1991,7 +2031,7 @@
   }
   function closeDetail(){ $("#detailOverlay").classList.remove("open"); }
   // The cigars in the same order the list currently shows (respects the favorites filter)
-  function visibleCigars(){ return favFilter ? cigars.filter(c=>c.favorite) : cigars.slice(); }
+  function visibleCigars(){ return currentList(); }
   function nextCigar(){
     const items=visibleCigars(); if(items.length<2) return;
     let i=items.findIndex(c=>c.id===editingId); if(i<0) i=-1;
@@ -2502,7 +2542,13 @@
   $("#detailEdit").addEventListener("click",()=>openEditor(editingId));
   $("#detailShare").addEventListener("click",shareCigar);
   $("#cigarJump").addEventListener("change",e=>{ const id=e.target.value; e.target.value=""; if(id) openDetail(id); });
-  $("#favFilterBtn").addEventListener("click",()=>{ favFilter=!favFilter; $("#favFilterBtn").classList.toggle("on",favFilter); render(); });
+  function syncFavChip(){ $("#favFilterBtn").classList.toggle("on", sortMode==='favorites'); }
+  $("#favFilterBtn").addEventListener("click",()=>{
+    sortMode = (sortMode==='favorites') ? 'newest' : 'favorites';
+    $("#sortSelect").value = sortMode; syncFavChip(); render();
+  });
+  $("#sortSelect").addEventListener("change",e=>{ sortMode=e.target.value; syncFavChip(); render(); });
+  $("#listSearch").addEventListener("input",e=>{ searchTerm=e.target.value; render(); });
   $("#favToggle").addEventListener("click",()=>setFav(!currentFav));
 
   $("#slotBand").addEventListener("click",e=>{ if(e.target.closest(".clear"))return; $("#fileBand").click(); });
