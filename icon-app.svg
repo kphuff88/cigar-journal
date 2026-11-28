@@ -14,12 +14,12 @@
       <stop offset="100%" stop-color="#523a22"/>
     </linearGradient>
     <!-- grey ash cylinder -->
-    <linearGradient id="ash" x1="0" y1="210" x2="0" y2="302" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7f868c"/>
-      <stop offset="24%" stop-color="#c3c8cd"/>
-      <stop offset="45%" stop-color="#e8ebee"/>
-      <stop offset="70%" stop-color="#a0a6ac"/>
-      <stop offset="100%" stop-color="#5f666c"/>
+    <linearGradient id="ash" x1="0" y1="212" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6b7177"/>
+      <stop offset="15%" stop-color="#b4babf"/>
+      <stop offset="37%" stop-color="#eef1f3"/>
+      <stop offset="61%" stop-color="#9ba1a7"/>
+      <stop offset="100%" stop-color="#565c62"/>
     </linearGradient>
     <radialGradient id="cherry" cx="48%" cy="46%" r="60%">
       <stop offset="0%" stop-color="#b24a2c"/>
@@ -61,12 +61,9 @@
     <path d="M198,212 C 172,210 148,214 136,222 C 128,230 126,246 126,256
              C 126,266 128,282 136,290 C 148,298 172,302 198,300
              C 193,286 191,272 191,256 C 191,240 193,226 198,212 Z" fill="url(#ash)"/>
-    <!-- chalky ash streaks -->
-    <path d="M150,232 C 165,230 179,232 190,236" fill="none" stroke="#eef1f3" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
-    <path d="M144,256 C 162,255 178,256 190,257" fill="none" stroke="#d7dbde" stroke-width="3" opacity="0.5" stroke-linecap="round"/>
-    <path d="M150,280 C 165,282 179,280 190,276" fill="none" stroke="#e6e9ec" stroke-width="3.5" opacity="0.55" stroke-linecap="round"/>
-    <path d="M158,244 C 170,244 181,245 190,247" fill="none" stroke="#6b7176" stroke-width="2" opacity="0.4" stroke-linecap="round"/>
-    <path d="M158,268 C 170,268 181,267 190,266" fill="none" stroke="#6b7176" stroke-width="2" opacity="0.4" stroke-linecap="round"/>
+    <!-- soft sheen + core shadow to round the ash like the wrapper -->
+    <path d="M140,230 C 158,226 176,229 191,234" fill="none" stroke="#ffffff" stroke-width="8" opacity="0.22" stroke-linecap="round" filter="url(#soft)"/>
+    <path d="M140,284 C 158,288 176,285 191,279" fill="none" stroke="#000000" stroke-width="7" opacity="0.13" stroke-linecap="round" filter="url(#soft)"/>
 
     <!-- burning cherry at the tip -->
     <ellipse cx="133" cy="256" rx="12" ry="35" fill="url(#cherry)"/>
