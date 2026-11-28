@@ -33,7 +33,7 @@
     --bg:#1f140d; --bg2:#2a1a11; --panel:#2d1d13; --panel2:#352417;
     --line:#8a6840; --line-soft:#6e4e30;
     --gold:#f6c95f; --gold-dim:#b7872f; --gold-soft:#f0d089;
-    --text:#f4e9db; --muted:#d8c3a3; --faint:#ab9678; --accent-text:#f3e7cb;
+    --text:#f4e9db; --muted:#d8c3a3; --faint:#ab9678; --accent-text:#f3e7cb; --neon:#ffc933;
     --danger:#c8583f; --radius:16px;
     /* Surfaces that used to be hardcoded, now themeable */
     --ink:#2b1a10;        /* dark text/symbols shown on the accent (gold) buttons */
@@ -50,7 +50,7 @@
     --bg:#0e1522; --bg2:#121d2f; --panel:#132236; --panel2:#1a2b42;
     --line:#6a93c4; --line-soft:#4e7bb0;
     --gold:#9fccff; --gold-dim:#2f6fb7; --gold-soft:#a6d0ff;
-    --text:#e8f0fb; --muted:#c8dcf5; --faint:#9db5d2; --accent-text:#dcebff;
+    --text:#e8f0fb; --muted:#c8dcf5; --faint:#9db5d2; --accent-text:#dcebff; --neon:#45d6ff;
     --danger:#e06a6a;
     --ink:#0c1a2b; --field:#101b2b; --bar:#101b2b; --bg-top:#17304f; --thumb:#081321;
     --card-line:#cdd9ea;
@@ -60,7 +60,7 @@
     --bg:#17101f; --bg2:#1e1629; --panel:#231a30; --panel2:#2c2039;
     --line:#866bb0; --line-soft:#6a5090;
     --gold:#caa6f5; --gold-dim:#7a49b8; --gold-soft:#cdabf5;
-    --text:#efe9f8; --muted:#dcc8ee; --faint:#ad9bc2; --accent-text:#ecdffb;
+    --text:#efe9f8; --muted:#dcc8ee; --faint:#ad9bc2; --accent-text:#ecdffb; --neon:#c06bff;
     --danger:#e06a6a;
     --ink:#190f26; --field:#1b1327; --bar:#1b1327; --bg-top:#2e1d4a; --thumb:#120b1c;
     --card-line:#ddd0ea;
@@ -70,7 +70,7 @@
     --bg:#1d1010; --bg2:#271616; --panel:#2e1a1a; --panel2:#3a2121;
     --line:#b06a6a; --line-soft:#8a4e4e;
     --gold:#ff9e9e; --gold-dim:#b63a3a; --gold-soft:#ffa3a3;
-    --text:#f8ebeb; --muted:#eec6c6; --faint:#c09c9c; --accent-text:#ffe2e2;
+    --text:#f8ebeb; --muted:#eec6c6; --faint:#c09c9c; --accent-text:#ffe2e2; --neon:#ff5577;
     --danger:#e8863a;
     --ink:#231010; --field:#251313; --bar:#251313; --bg-top:#4a1f1f; --thumb:#1a0c0c;
     --card-line:#ead0d0;
@@ -80,7 +80,7 @@
     --bg:#0e1a12; --bg2:#12241a; --panel:#13291d; --panel2:#1a3326;
     --line:#5e9a74; --line-soft:#478a62;
     --gold:#8fe3a9; --gold-dim:#2f8f4e; --gold-soft:#90e0a6;
-    --text:#e8f6ec; --muted:#c6ecd2; --faint:#9cc0a8; --accent-text:#dcf7e4;
+    --text:#e8f6ec; --muted:#c6ecd2; --faint:#9cc0a8; --accent-text:#dcf7e4; --neon:#3dff9e;
     --danger:#e06a6a;
     --ink:#0c1c12; --field:#101f16; --bar:#101f16; --bg-top:#173f28; --thumb:#081a0f;
     --card-line:#cfe6d6;
@@ -136,10 +136,10 @@
   .main-controls{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
   .main-controls .cigar-jump{flex:1;margin:0}
   .fav-chip{flex:0 0 auto;background:var(--field);border:2px solid var(--gold-dim);color:var(--accent-text);border-radius:12px;padding:0 15px;font-size:24px;cursor:pointer;display:flex;align-items:center}
-  .fav-chip.on{color:#e05a5a;border-color:#e05a5a}
+  .fav-chip.on{color:var(--neon);border-color:var(--neon);box-shadow:0 0 11px -2px var(--neon)}
   .smiley{width:1.05em;height:1.05em;display:inline-block;vertical-align:-0.18em}
   .fav-toggle{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;text-align:left}
-  .fav-toggle.on{color:#e86a6a;border-color:#e86a6a}
+  .fav-toggle.on{color:var(--neon);border-color:var(--neon);box-shadow:0 0 11px -3px var(--neon)}
   .card .fav-dot{color:#c0922f;font-size:18px}
   .qty-badge{font-size:12px;color:var(--muted);background:#ffffff10;border:1px solid var(--line-soft);border-radius:999px;padding:2px 9px}
 
@@ -1052,7 +1052,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-84";
+  const APP_VERSION = "2026.11.28-85";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
