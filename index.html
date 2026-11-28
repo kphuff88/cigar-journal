@@ -527,6 +527,7 @@
     <input id="authPass" type="password" placeholder="At least 6 characters" autocomplete="current-password">
 
     <label class="keep-row"><input type="checkbox" id="keepLogged" checked> Keep me logged in</label>
+    <label class="keep-row" id="agreeRow" style="display:none;align-items:flex-start"><input type="checkbox" id="agreeLegal"> <span>I agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span> and confirm I'm 21+</span></label>
 
     <button class="go" id="authGo">Log in</button>
     <p class="fine" id="gateFine">Your email and password are stored securely by your Supabase backend. Photos and ratings are saved to your private cloud space.</p>
@@ -1081,12 +1082,13 @@
     <details class="help-sec" open>
       <summary><span class="help-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9.3 12l1.8 1.8 3.6-3.7"/></svg></span>Privacy Policy</summary>
       <div class="help-body">
-        <p><b>Who we are.</b> This app is operated by Kevin Huffman LLC (State of [STATE], USA).</p>
+        <p><b>Who we are.</b> This app is operated by Kevin Huffman LLC (State of Pennsylvania, USA).</p>
         <p><b>What we collect.</b> The email and password you sign up with; the cigars you log (brand, name, photos, ratings, flavor and personal notes, and the like); any messages you send through Contact; and — only when you tap <b>Near me</b> — your device location, to find nearby shops.</p>
         <p><b>How we use it.</b> To run the app. Your cigar log is private to you and syncs across the devices you sign in on. Shops you add appear in the shared shop directory for everyone.</p>
         <p><b>Where it's stored.</b> Your account and data are held by our backend provider, Supabase. Payments are handled by Stripe — we never see your full card number.</p>
         <p><b>Sharing.</b> We don't sell your data. We share it only with the services needed to run the app (Supabase, Stripe) or if the law requires it.</p>
-        <p><b>Your choices.</b> You can edit or delete your cigars anytime, and you can ask us to delete your whole account and its data — just use <b>⋮ menu → Contact</b>.</p>
+        <p><b>Your choices.</b> You can edit or delete any cigar at any time, and you can ask us to delete your whole account — just use <b>⋮ menu → Contact</b>.</p>
+        <p><b>Keeping and deleting your data.</b> When you delete your account, your cigars, photos, ratings, and notes are <b>permanently removed</b> from the app, and any copies in routine backups are cleared within about 30 days. Shops you added to the shared directory may stay there for other users, without your name attached. We keep basic payment records only as long as the law requires. We don't otherwise hold on to your personal data after you leave.</p>
         <p><b>Changes.</b> We may update this policy; continuing to use the app means you accept the current version.</p>
       </div>
     </details>
@@ -1102,7 +1104,7 @@
         <p><b>Your content.</b> You keep ownership of what you add. You give us permission to store and display it as needed to run the app for you.</p>
         <p><b>No warranty.</b> The app is provided "as is," without warranties of any kind, and is not medical, health, or professional advice.</p>
         <p><b>Limitation of liability.</b> To the fullest extent allowed by law, Kevin Huffman LLC is not liable for indirect or incidental damages, and our total liability is limited to the amount you paid in the past 12 months.</p>
-        <p><b>Governing law.</b> These terms are governed by the laws of the State of [STATE], USA.</p>
+        <p><b>Governing law.</b> These terms are governed by the laws of the State of Pennsylvania, USA.</p>
         <p><b>Contact.</b> Questions? Use <b>⋮ menu → Contact</b>.</p>
       </div>
     </details>
@@ -1164,7 +1166,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-97";
+  const APP_VERSION = "2026.11.28-98";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1312,6 +1314,7 @@
     $("#authGo").textContent = mode==="login" ? "Log in" : "Create account";
     $("#authPass").setAttribute("autocomplete", mode==="login" ? "current-password" : "new-password");
     $("#authPass").placeholder = mode==="login" ? "Your password" : "At least 6 characters";
+    { const row=$("#agreeRow"); if(row) row.style.display = mode==="signup" ? "flex" : "none"; const cb=$("#agreeLegal"); if(cb) cb.checked=false; }
     showErr("");
   }
   function showErr(msg){ const e=$("#gateErr"); e.textContent=msg; e.classList.toggle("show", !!msg); }
@@ -1323,6 +1326,7 @@
     showErr(""); showSetupNote("");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)){ showErr("Enter a valid email address (e.g. you@example.com)."); return; }
     if(p.length<6){ showErr("Password must be at least 6 characters."); return; }
+    if(authMode==="signup"){ const cb=$("#agreeLegal"); if(!cb || !cb.checked){ showErr("Please agree to the Terms & Privacy Policy and confirm you're 21+ to create an account."); return; } }
     if(!sb){ showErr("Couldn't load the backend. Check your connection and refresh."); return; }
 
     // Honor the "Keep me logged in" choice before signing in.
@@ -2611,7 +2615,7 @@
   $("#contactSend").addEventListener("click",sendFeedback);
   $("#legalBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openLegal(); });
   $("#legalClose").addEventListener("click",closeLegal);
-  document.querySelectorAll(".open-legal").forEach(el=>el.addEventListener("click",e=>{ e.preventDefault(); openLegal(); }));
+  document.querySelectorAll(".open-legal").forEach(el=>el.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); openLegal(); }));
   $("#themeBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openThemePicker(); });
   $("#themeClose").addEventListener("click",closeThemePicker);
   $("#themeGrid").addEventListener("click",e=>{ const c=e.target.closest(".theme-card"); if(c) applyTheme(c.dataset.theme); });
