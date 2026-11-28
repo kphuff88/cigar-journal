@@ -99,7 +99,8 @@
   .brandmark .mark{width:36px;height:36px;border-radius:9px;flex:0 0 auto;object-fit:cover;box-shadow:0 2px 6px #0006}
   header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.3px}
   header h1 small{display:block;font-size:11px;color:var(--faint);font-weight:500;letter-spacing:.6px;margin-top:1px;text-transform:uppercase}
-  .owner{display:block;font-weight:600;font-size:.6em;letter-spacing:1px;opacity:.9;line-height:1.15}
+  .owner{display:block;font-size:1em;font-weight:700;letter-spacing:0;line-height:.92}
+  .brandname{display:block;letter-spacing:.03em;line-height:.92}
   .tools{display:flex;align-items:center;gap:8px;position:relative}
   .count-pill{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:34px;padding:0 10px;font-size:15px;font-weight:800;color:var(--ink);background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));border:none;border-radius:10px;white-space:nowrap}
   .icon-btn{background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));border:none;color:var(--ink);border-radius:10px;width:38px;height:34px;font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
@@ -428,14 +429,13 @@
 
 <div id="splash">
   <img class="splash-icon" src="icon-app.svg?v=65" alt="Cigar Log">
-  <div class="splash-name"><span class="owner">Huffman's</span>Cigar Log</div>
-  <div class="splash-sub">Your pocket humidor</div>
+  <div class="splash-name"><span class="owner">Huffman's</span><span class="brandname">Cigar Log</span></div>
 </div>
 
 <header>
   <div class="brandmark">
     <img class="mark" src="icon-app.svg?v=65" alt="Cigar Log">
-    <h1><span class="owner">Huffman's</span>Cigar Log<small id="userLine">Your pocket humidor</small></h1>
+    <h1><span class="owner">Huffman's</span><span class="brandname">Cigar Log</span></h1>
   </div>
   <div class="tools">
     <button class="add-btn-top" id="addBtn" aria-label="Add cigar" title="Add cigar">Add</button>
@@ -485,7 +485,7 @@
 <div class="overlay gate" id="gateOverlay">
   <div class="gate-card">
     <img class="gate-mark" src="icon-app.svg?v=65" alt="Cigar Log">
-    <h2 id="gateHead"><span class="owner">Huffman's</span>Cigar Log</h2>
+    <h2 id="gateHead"><span class="owner">Huffman's</span><span class="brandname">Cigar Log</span></h2>
     <p class="sub">Create an account or log in. Your cigars sync across every device you sign in on.</p>
 
     <div class="tabs">
@@ -1052,7 +1052,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-82";
+  const APP_VERSION = "2026.11.28-83";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1247,7 +1247,6 @@
       if(s.user.id === loadedUserId) return;
       loadedUserId = s.user.id;
       username = (s.user.user_metadata && s.user.user_metadata.username) || (s.user.email||"").split("@")[0];
-      $("#userLine").textContent = "Your pocket humidor";
       $("#menuUser").innerHTML = `Signed in as <b>${esc(username)}</b>`;
       $("#gateOverlay").classList.remove("open");
       $("#authPass").value="";
@@ -1257,7 +1256,6 @@
       username=""; loadedUserId=null; cigars=[]; freePhotoURLs();
       isAdminUser=false; { const ab=$("#adminBtn"); if(ab) ab.style.display="none"; } $("#adminOverlay").classList.remove("open");
       favFilter=false; const fb=$("#favFilterBtn"); if(fb) fb.classList.remove("on");
-      $("#userLine").textContent = "Your pocket humidor";
       $("#menuUser").innerHTML = "";
       $("#list").innerHTML="";
       $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
