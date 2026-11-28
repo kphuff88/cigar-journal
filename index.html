@@ -125,6 +125,21 @@
   .wish-intro{font-size:13px;color:var(--faint);margin:0 0 14px;line-height:1.45}
   .wish-add{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 14px 4px;margin-bottom:20px}
   .wish-add .save-btn{margin-top:4px}
+  /* Help screen */
+  .help-intro{font-size:15px;color:var(--faint);margin:0 0 16px;line-height:1.5}
+  .help-sec{border:1px solid #e4d8c2;border-radius:13px;background:#ffffff;margin-bottom:11px;overflow:hidden}
+  .help-sec>summary{list-style:none;cursor:pointer;padding:17px 16px;font-size:18px;font-weight:700;color:#2b1a10;display:flex;align-items:center;gap:11px}
+  .help-sec>summary::-webkit-details-marker{display:none}
+  .help-sec>summary::after{content:"▾";margin-left:auto;color:#b98a4e;font-size:16px;transition:transform .15s}
+  .help-sec[open]>summary::after{transform:rotate(180deg)}
+  .help-sec>summary:active{background:#f6ede0}
+  .help-body{padding:0 16px 17px;color:#3a2a1c;font-size:16px;line-height:1.55}
+  .help-body p{margin:0 0 11px}
+  .help-body p:last-child,.help-body ul:last-child{margin-bottom:0}
+  .help-body ul{margin:0 0 11px;padding-left:21px}
+  .help-body li{margin:6px 0}
+  .help-body b{color:#2b1a10}
+  .help-tip{background:#f3e9d7;border-radius:10px;padding:11px 13px;margin:0 0 11px;font-size:15px;color:#5a3f26}
   .wish-item{background:#ffffff;border:1px solid #e4d8c2;color:#2b1a10;border-radius:14px;padding:13px 15px;margin-bottom:12px}
   .wish-item .wi-brand{font-size:13px;color:#9a7418;font-weight:600}
   .wish-item .wi-name{font-size:19px;font-weight:700;line-height:1.2}
@@ -345,7 +360,7 @@
       <button id="exportBtn">⬇️ Export my log (CSV)</button>
       <button id="importBtn">⬆️ Import cigars (CSV)</button>
       <button id="installBtn">📲 Add to Home Screen</button>
-      <button id="aboutBtn">ℹ️ About this app</button>
+      <button id="helpBtn">❓ Help &amp; how-to</button>
       <hr>
       <button id="logoutBtn">🔓 Log out</button>
       <div class="menu-ver" id="menuVer"></div>
@@ -670,6 +685,123 @@
   </div>
 </div>
 
+<!-- Help -->
+<div class="overlay" id="helpOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="sheet-btn" id="helpClose">‹ Back</button>
+      <h2>Help</h2>
+      <span style="width:52px"></span>
+    </div>
+    <p class="help-intro">New to Cigar Log? Tap any topic below to open it. Tap it again to close it.</p>
+
+    <details class="help-sec" open>
+      <summary>🚬 What is Cigar Log?</summary>
+      <div class="help-body">
+        <p>It's your pocket cigar journal. Keep a personal record of every cigar you smoke — with photos, a rating, and notes — so you remember the ones you loved and the ones to skip.</p>
+        <p>Your log is <b>private to you</b> and saved online, so it's there on your phone, tablet, and computer whenever you sign in. Nothing is stored only on one device, so you won't lose it.</p>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>➕ Add a cigar</summary>
+      <div class="help-body">
+        <p>Tap the gold <b>Add</b> button at the top of your log. Then:</p>
+        <ul>
+          <li>Tap the two photo boxes to take or choose a picture of the <b>band</b> and the <b>cigar</b>. You can pinch to zoom and drag to frame each one.</li>
+          <li>Tap <b>✨ Scan band</b> and the app reads the band photo and fills in the brand and name for you.</li>
+          <li>Fill in whatever you know — brand, name, size, origin, wrapper, and so on. You don't have to fill in everything.</li>
+          <li>Give it a star rating, set the strength, price, and how many you have, mark it a favorite 🙂, and add any notes.</li>
+          <li>Tap <b>Save</b> at the bottom.</li>
+        </ul>
+        <p class="help-tip">💡 On the Origin / Wrapper / Binder lists you can either type to search or tap the ▾ arrow to see the choices. <b>Tap</b> a choice to pick it; <b>drag</b> up and down to scroll the list.</p>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>📖 Your log &amp; finding a cigar</summary>
+      <div class="help-body">
+        <p>Your home screen lists all your cigars, newest first, with quick stats at the top (how many you have, your average rating, and your top cigar).</p>
+        <ul>
+          <li>Tap any cigar to open its full page.</li>
+          <li>Use the <b>jump-to</b> dropdown to go straight to any cigar by name.</li>
+          <li>Tap the <b>favorites</b> filter to show only your 🙂 favorites.</li>
+          <li>On a cigar's page, use <b>‹ Prev</b> and <b>Next ›</b> to flip through your cigars, the <b>🏠 house</b> button to go back to the list, and <b>Share</b> or <b>✎ Edit</b> on the right.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>⭐ What the ratings &amp; fields mean</summary>
+      <div class="help-body">
+        <ul>
+          <li><b>Stars (1–10):</b> your overall score. The color is a quick signal — red is low, orange and yellow are middling, green is great.</li>
+          <li><b>Strength:</b> how strong it smokes, from mild to full.</li>
+          <li><b>Price ($):</b> roughly what it costs — a handful of $ signs, cheap to pricey.</li>
+          <li><b>Qty:</b> how many you have in your humidor right now.</li>
+          <li><b>Favorite 🙂:</b> flag the ones you'd buy again.</li>
+          <li><b>Notes:</b> anything you want to remember — flavors, the occasion, where you got it.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>🌟 Wish list</summary>
+      <div class="help-body">
+        <p>Keep a list of cigars you want to try. Open it from the <b>⋮ menu → Wish list</b>, then add a brand, name, an optional note, and a target price.</p>
+        <p>When you finally get one, tap <b>✓ Got it</b> — it moves into your log with the brand and name already filled in, ready for you to finish and save.</p>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>📍 Cigar shops</summary>
+      <div class="help-body">
+        <p>Tap the <b>map-marker</b> button at the top to open the shared shop directory — everyone using the app can add shops, so the list grows for all of you.</p>
+        <ul>
+          <li>Tap <b>Near me</b> to see shops sorted by distance, with a tap for map directions.</li>
+          <li>Add a shop with its name, address, and notes so others can find it too.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>📤 Share, import &amp; export</summary>
+      <div class="help-body">
+        <ul>
+          <li><b>Share one cigar or shop:</b> tap <b>Share</b> on its page to send it to a friend. (This works from a phone, not a computer.)</li>
+          <li><b>Export your whole log:</b> <b>⋮ menu → Export my log</b> saves everything to a spreadsheet. On a phone it opens the Share sheet so you can save it to Files or email it to yourself as a backup.</li>
+          <li><b>Import cigars:</b> <b>⋮ menu → Import cigars</b> reads a spreadsheet back in. It shows how many it found and asks before adding them. (Photos can't travel in a spreadsheet.)</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>📲 Put it on your home screen</summary>
+      <div class="help-body">
+        <p>Add Cigar Log to your phone's home screen so it opens like a normal app, full-screen with no browser bar.</p>
+        <p><b>iPhone (Safari):</b> tap the <b>Share</b> button (a square with an up-arrow ⬆️), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.</p>
+        <p><b>Android (Chrome):</b> use <b>⋮ menu → Add to Home Screen</b>, or tap <b>Install</b> when the banner appears.</p>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>🔒 Sign-in &amp; privacy</summary>
+      <div class="help-body">
+        <p>You sign in with your email and a password. Your cigars, photos, ratings, and notes live in <b>your own private space</b> — only you can see them, and they sync to every device you sign in on.</p>
+        <p>The one shared part is the <b>cigar shop directory</b>, which everyone adds to together.</p>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary>❓ Something not working?</summary>
+      <div class="help-body">
+        <p>First, fully close the app and reopen it — that reloads the newest version. You can check the version number at the bottom of the <b>⋮ menu</b>.</p>
+        <p>Still stuck? Tell Kevin what happened and what you were doing, and it'll get fixed.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
 <!-- Hidden file picker for CSV import -->
 <input type="file" id="importFile" accept=".csv,text/csv,text/plain" style="display:none">
 
@@ -714,7 +846,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-47";
+  const APP_VERSION = "2026.11.28-48";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -924,6 +1056,7 @@
       $("#editorOverlay").classList.remove("open");
       $("#detailOverlay").classList.remove("open");
       $("#wishlistOverlay").classList.remove("open"); wishlist=[];
+      $("#helpOverlay").classList.remove("open");
       $("#payOverlay").classList.remove("open");
       $("#trialBar").style.display="none";
       $("#countPill").textContent="0";
@@ -1904,6 +2037,8 @@
     $("#f_name").value=w.name||"";
     toast("Fill in the details and save it to your log");
   }
+  function openHelp(){ $("#helpOverlay").classList.add("open"); $("#helpOverlay").scrollTop=0; }
+  function closeHelp(){ $("#helpOverlay").classList.remove("open"); }
   function about(){
     alert(
 "Cigar Log — your pocket humidor\n\n"+
@@ -2041,7 +2176,8 @@
   $("#installBarX").addEventListener("click",dismissInstallBar);
   window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; maybeShowInstallBar("android"); });
   window.addEventListener("appinstalled",()=>{ const b=$("#installBar"); if(b) b.style.display="none"; deferredInstall=null; toast("Added to your home screen ✓"); });
-  $("#aboutBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); about(); });
+  $("#helpBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openHelp(); });
+  $("#helpClose").addEventListener("click",closeHelp);
   $("#logoutBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); logout(); });
   $("#adminBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openAdmin(); });
   $("#adminClose").addEventListener("click",closeAdmin);
@@ -2051,7 +2187,7 @@
   $("#payRetryBtn").addEventListener("click",()=>{ if(session) enterApp(session); });
   $("#paySignOut").addEventListener("click",(e)=>{ e.preventDefault(); logout(); });
 
-  window.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail(); } });
+  window.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail(); } });
   window.addEventListener("pagehide",freePhotoURLs);
 
   /* ---------------- Admin ---------------- */
