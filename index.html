@@ -31,9 +31,9 @@
   :root{
     /* ---- Default theme: Classic Brown ---- */
     --bg:#1f140d; --bg2:#2a1a11; --panel:#2d1d13; --panel2:#352417;
-    --line:#4a3421; --line-soft:#3b2817;
-    --gold:#d9a441; --gold-dim:#b7872f; --gold-soft:#e7c074;
-    --text:#f4e9db; --muted:#b6a28b; --faint:#8a7761;
+    --line:#6b4d2e; --line-soft:#543a22;
+    --gold:#eab94f; --gold-dim:#b7872f; --gold-soft:#e7c074;
+    --text:#f4e9db; --muted:#c7b093; --faint:#9a8568;
     --danger:#c8583f; --radius:16px;
     /* Surfaces that used to be hardcoded, now themeable */
     --ink:#2b1a10;        /* dark text/symbols shown on the accent (gold) buttons */
@@ -48,9 +48,9 @@
   /* ---- Theme: Blue ---- */
   :root[data-theme="blue"]{
     --bg:#0e1522; --bg2:#121d2f; --panel:#132236; --panel2:#1a2b42;
-    --line:#2c415c; --line-soft:#223246;
-    --gold:#4f93dc; --gold-dim:#2f6fb7; --gold-soft:#7cb4ec;
-    --text:#e8f0fb; --muted:#9db4d2; --faint:#6f87a4;
+    --line:#466690; --line-soft:#34527a;
+    --gold:#73acee; --gold-dim:#2f6fb7; --gold-soft:#7cb4ec;
+    --text:#e8f0fb; --muted:#aec4e0; --faint:#8299b6;
     --danger:#e06a6a;
     --ink:#0c1a2b; --field:#101b2b; --bar:#101b2b; --bg-top:#17304f; --thumb:#081321;
     --card-line:#cdd9ea;
@@ -58,9 +58,9 @@
   /* ---- Theme: Purple ---- */
   :root[data-theme="purple"]{
     --bg:#17101f; --bg2:#1e1629; --panel:#231a30; --panel2:#2c2039;
-    --line:#43335a; --line-soft:#332648;
-    --gold:#9a6ad6; --gold-dim:#7a49b8; --gold-soft:#b78ee8;
-    --text:#efe9f8; --muted:#bda8d4; --faint:#897a9f;
+    --line:#634d85; --line-soft:#4a3869;
+    --gold:#b488e8; --gold-dim:#7a49b8; --gold-soft:#b78ee8;
+    --text:#efe9f8; --muted:#cdb8e2; --faint:#9c8ab0;
     --danger:#e06a6a;
     --ink:#190f26; --field:#1b1327; --bar:#1b1327; --bg-top:#2e1d4a; --thumb:#120b1c;
     --card-line:#ddd0ea;
@@ -68,9 +68,9 @@
   /* ---- Theme: Red ---- */
   :root[data-theme="red"]{
     --bg:#1d1010; --bg2:#271616; --panel:#2e1a1a; --panel2:#3a2121;
-    --line:#5a3333; --line-soft:#472626;
-    --gold:#d75757; --gold-dim:#b63a3a; --gold-soft:#ec8484;
-    --text:#f8ebeb; --muted:#d4a8a8; --faint:#a07e7e;
+    --line:#854d4d; --line-soft:#623636;
+    --gold:#ef8585; --gold-dim:#b63a3a; --gold-soft:#ec8484;
+    --text:#f8ebeb; --muted:#e0b6b6; --faint:#b08c8c;
     --danger:#e8863a;
     --ink:#231010; --field:#251313; --bar:#251313; --bg-top:#4a1f1f; --thumb:#1a0c0c;
     --card-line:#ead0d0;
@@ -78,9 +78,9 @@
   /* ---- Theme: Green ---- */
   :root[data-theme="green"]{
     --bg:#0e1a12; --bg2:#12241a; --panel:#13291d; --panel2:#1a3326;
-    --line:#2c4f39; --line-soft:#22402e;
-    --gold:#4caf6a; --gold-dim:#2f8f4e; --gold-soft:#78ca90;
-    --text:#e8f6ec; --muted:#a8d0b4; --faint:#7ea08a;
+    --line:#437053; --line-soft:#315f44;
+    --gold:#6ccb8a; --gold-dim:#2f8f4e; --gold-soft:#78ca90;
+    --text:#e8f6ec; --muted:#b6dcc2; --faint:#8caf98;
     --danger:#e06a6a;
     --ink:#0c1c12; --field:#101f16; --bar:#101f16; --bg-top:#173f28; --thumb:#081a0f;
     --card-line:#cfe6d6;
@@ -966,7 +966,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-66";
+  const APP_VERSION = "2026.11.28-67";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
