@@ -1,5 +1,5 @@
 {
-  "name": "Cigar Log",
+  "name": "Huffman's Cigar Log",
   "short_name": "Cigar Log",
   "description": "Log cigars: band and cigar photos, 10-star ratings, strength profile, price, notes, and a shared cigar-shop directory.",
   "start_url": "./",
