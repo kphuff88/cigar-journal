@@ -527,7 +527,10 @@
     <input id="authPass" type="password" placeholder="At least 6 characters" autocomplete="current-password">
 
     <label class="keep-row"><input type="checkbox" id="keepLogged" checked> Keep me logged in</label>
-    <label class="keep-row" id="agreeRow" style="display:none;align-items:flex-start"><input type="checkbox" id="agreeLegal"> <span>I agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span> and confirm I'm 21+</span></label>
+    <div id="agreeRows" style="display:none">
+      <label class="keep-row" style="align-items:flex-start"><input type="checkbox" id="agreeLegal"> <span>I agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span></span></label>
+      <label class="keep-row" style="align-items:flex-start"><input type="checkbox" id="agreeAge"> <span>I am at least 21 years of age</span></label>
+    </div>
 
     <button class="go" id="authGo">Log in</button>
     <p class="fine" id="gateFine">Your email and password are stored securely by your Supabase backend. Photos and ratings are saved to your private cloud space.</p>
@@ -1166,7 +1169,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-98";
+  const APP_VERSION = "2026.11.28-99";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1314,7 +1317,7 @@
     $("#authGo").textContent = mode==="login" ? "Log in" : "Create account";
     $("#authPass").setAttribute("autocomplete", mode==="login" ? "current-password" : "new-password");
     $("#authPass").placeholder = mode==="login" ? "Your password" : "At least 6 characters";
-    { const row=$("#agreeRow"); if(row) row.style.display = mode==="signup" ? "flex" : "none"; const cb=$("#agreeLegal"); if(cb) cb.checked=false; }
+    { const rows=$("#agreeRows"); if(rows) rows.style.display = mode==="signup" ? "block" : "none"; const a=$("#agreeLegal"), b=$("#agreeAge"); if(a) a.checked=false; if(b) b.checked=false; }
     showErr("");
   }
   function showErr(msg){ const e=$("#gateErr"); e.textContent=msg; e.classList.toggle("show", !!msg); }
@@ -1326,7 +1329,10 @@
     showErr(""); showSetupNote("");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)){ showErr("Enter a valid email address (e.g. you@example.com)."); return; }
     if(p.length<6){ showErr("Password must be at least 6 characters."); return; }
-    if(authMode==="signup"){ const cb=$("#agreeLegal"); if(!cb || !cb.checked){ showErr("Please agree to the Terms & Privacy Policy and confirm you're 21+ to create an account."); return; } }
+    if(authMode==="signup"){
+      if(!$("#agreeLegal").checked){ showErr("Please agree to the Terms & Privacy Policy to create an account."); return; }
+      if(!$("#agreeAge").checked){ showErr("Please confirm you are at least 21 years of age."); return; }
+    }
     if(!sb){ showErr("Couldn't load the backend. Check your connection and refresh."); return; }
 
     // Honor the "Keep me logged in" choice before signing in.
