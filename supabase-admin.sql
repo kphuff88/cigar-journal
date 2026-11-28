@@ -57,8 +57,10 @@ select v.category, v.value, v.sort_order from (values
   ('binder','Criollo',5),('binder','Sumatra',6),('binder','San Andrés',7),('binder','Cameroon',8),
   ('binder','Brazilian',9),('binder','Indonesian',10),('binder','Nicaraguan',11),('binder','Dominican',12),
   ('binder','Honduran',13),('binder','PA Broadleaf',14),
-  ('filler','Ligero',1),('filler','Seco',2),('filler','Viso',3),('filler','Nicaragua',4),
-  ('filler','Dominican',5),('filler','Honduras',6),('filler','Mexican',7),('filler','Pennsylvania',8)
+  ('filler','Ligero',1),('filler','Viso',2),('filler','Seco',3),('filler','Volado',4),
+  ('filler','Medio Tiempo',5),('filler','Nicaragua',6),('filler','Dominican',7),('filler','Honduras',8),
+  ('filler','Mexican',9),('filler','Cuban',10),('filler','Colombian',11),('filler','Brazilian',12),
+  ('filler','Pennsylvania',13)
 ) as v(category,value,sort_order)
 where not exists (select 1 from public.app_options);
 
