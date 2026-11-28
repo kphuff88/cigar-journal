@@ -619,9 +619,67 @@
       <div class="profile-ends"><span>Mild</span><span>Full</span></div>
     </div>
 
+    <div class="field"><label>Shape</label>
+      <div class="combo" data-combo>
+        <input id="f_shape" placeholder="Type or choose…" autocomplete="off">
+        <button type="button" class="combo-caret" aria-label="Show list" tabindex="-1">▾</button>
+        <div class="combo-list" id="shapeOpts" hidden>
+          <button type="button" data-val="Petit Corona">Petit Corona</button>
+          <button type="button" data-val="Corona">Corona</button>
+          <button type="button" data-val="Robusto">Robusto</button>
+          <button type="button" data-val="Toro">Toro</button>
+          <button type="button" data-val="Churchill">Churchill</button>
+          <button type="button" data-val="Double Corona">Double Corona</button>
+          <button type="button" data-val="Lonsdale">Lonsdale</button>
+          <button type="button" data-val="Lancero">Lancero</button>
+          <button type="button" data-val="Panatela">Panatela</button>
+          <button type="button" data-val="Gordo">Gordo</button>
+          <button type="button" data-val="Torpedo">Torpedo</button>
+          <button type="button" data-val="Belicoso">Belicoso</button>
+          <button type="button" data-val="Perfecto">Perfecto</button>
+          <button type="button" data-val="Figurado">Figurado</button>
+          <button type="button" data-val="Rothschild">Rothschild</button>
+        </div>
+      </div>
+    </div>
     <div class="row">
-      <div class="field"><label>Band</label><input id="f_size" placeholder="e.g. Toro, 50 ring" autocomplete="off"></div>
-      <div class="field"><label>Length</label><input id="f_length" placeholder="e.g. 6 in" autocomplete="off"></div>
+      <div class="field"><label>Band</label>
+        <div class="combo" data-combo>
+          <input id="f_size" placeholder="Ring, e.g. 50" autocomplete="off">
+          <button type="button" class="combo-caret" aria-label="Show list" tabindex="-1">▾</button>
+          <div class="combo-list" id="sizeOpts" hidden>
+            <button type="button" data-val="38">38</button>
+            <button type="button" data-val="40">40</button>
+            <button type="button" data-val="42">42</button>
+            <button type="button" data-val="44">44</button>
+            <button type="button" data-val="46">46</button>
+            <button type="button" data-val="48">48</button>
+            <button type="button" data-val="50">50</button>
+            <button type="button" data-val="52">52</button>
+            <button type="button" data-val="54">54</button>
+            <button type="button" data-val="56">56</button>
+            <button type="button" data-val="58">58</button>
+            <button type="button" data-val="60">60</button>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label>Length</label>
+        <div class="combo" data-combo>
+          <input id="f_length" placeholder="Inches, e.g. 6" autocomplete="off">
+          <button type="button" class="combo-caret" aria-label="Show list" tabindex="-1">▾</button>
+          <div class="combo-list" id="lengthOpts" hidden>
+            <button type="button" data-val="4">4</button>
+            <button type="button" data-val="4.5">4.5</button>
+            <button type="button" data-val="5">5</button>
+            <button type="button" data-val="5.5">5.5</button>
+            <button type="button" data-val="6">6</button>
+            <button type="button" data-val="6.5">6.5</button>
+            <button type="button" data-val="7">7</button>
+            <button type="button" data-val="7.5">7.5</button>
+            <button type="button" data-val="8">8</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="row">
       <div class="field"><label>Origin</label>
@@ -993,7 +1051,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-77";
+  const APP_VERSION = "2026.11.28-78";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1091,7 +1149,7 @@
   function setFav(b){ currentFav=!!b; const t=$("#favToggle"); t.classList.toggle("on",currentFav); t.innerHTML=SMILEY+(currentFav?" Favorite":" Not a favorite"); }
   function fmtDate(d){ if(!d) return ""; const x=new Date(d+"T00:00"); return isNaN(x)?d:x.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}); }
   function specHTML(c){
-    const specs=[["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler],["Flavors",c.flavors],["Liquor pairing",c.liquor],["In humidor",c.quantity?String(c.quantity):""]].filter(s=>s[1]);
+    const specs=[["Shape",c.shape],["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler],["Flavors",c.flavors],["Liquor pairing",c.liquor],["In humidor",c.quantity?String(c.quantity):""]].filter(s=>s[1]);
     if(!specs.length) return "";
     return `<div class="spec-grid">`+specs.map((s,i)=>{
       const full=(specs.length%2===1 && i===specs.length-1)?" full":"";
@@ -1459,6 +1517,7 @@
     const filler=[...document.querySelectorAll("#fillerGrid input:checked")].map(c=>c.value).join(", ");
     const flavors=[...document.querySelectorAll("#flavorGrid input:checked")].map(c=>c.value).join(", ");
     const size=$("#f_size").value.trim(), length=$("#f_length").value.trim();
+    const shape=$("#f_shape").value.trim();
     const liquor=$("#f_liquor").value.trim();
     if(!brand && !name && !notes && !photoBand && !photoCigar){ toast("Add a photo or some details first"); return; }
     const btn=$("#saveBtn"); btn.disabled=true; btn.textContent="Saving…";
@@ -1485,10 +1544,10 @@
         if(error) throw error;
       }else if(photoCigar===null){ cigar_path=null; }
 
-      const row = { id, user_id:uid, brand, name, rating:currentRating, profile:currentProfile, price:currentPrice, favorite:currentFav, quantity, size, length, origin, wrapper, binder, filler, flavors, liquor, purchase_date, notes, band_path, cigar_path, updated_at:new Date().toISOString() };
+      const row = { id, user_id:uid, brand, name, rating:currentRating, profile:currentProfile, price:currentPrice, favorite:currentFav, quantity, size, length, shape, origin, wrapper, binder, filler, flavors, liquor, purchase_date, notes, band_path, cigar_path, updated_at:new Date().toISOString() };
       if(!existing) row.created_at = new Date().toISOString();
       let { error } = await sb.from("cigars").upsert(row);
-      if(error && /schema cache|does not exist/i.test(error.message) && /profile|price|size|length|origin|wrapper|binder|filler|flavors|liquor|purchase_date|favorite|quantity/i.test(error.message)){
+      if(error && /schema cache|does not exist/i.test(error.message) && /profile|price|size|length|shape|origin|wrapper|binder|filler|flavors|liquor|purchase_date|favorite|quantity/i.test(error.message)){
         // Newer columns not added in Supabase yet — save the core fields so nothing is lost.
         const core={ id, user_id:uid, brand, name, rating:currentRating, notes, band_path, cigar_path, updated_at:row.updated_at };
         if(!existing) core.created_at=row.created_at;
@@ -1593,6 +1652,7 @@
     setFav(currentFav);
     $("#f_brand").value=c?c.brand||"":"";
     $("#f_name").value =c?c.name||"":"";
+    $("#f_shape").value  =c?c.shape||"":"";
     $("#f_size").value   =c?c.size||"":"";
     $("#f_length").value =c?c.length||"":"";
     $("#f_origin").value =c?c.origin||"":"";
@@ -1614,7 +1674,7 @@
     const flavors=[...document.querySelectorAll("#flavorGrid input:checked")].map(c=>c.value).join(",");
     const ph=p=> p ? (p.blob ? "blob:"+(p.blob.size||0) : "path:"+(p.path||"")) : "";
     return JSON.stringify([
-      $("#f_brand").value, $("#f_name").value, $("#f_size").value, $("#f_length").value,
+      $("#f_brand").value, $("#f_name").value, $("#f_shape").value, $("#f_size").value, $("#f_length").value,
       $("#f_origin").value, $("#f_wrapper").value, $("#f_binder").value, fillers, flavors, $("#f_liquor").value, $("#f_notes").value,
       currentRating, currentProfile, currentPrice, currentFav?1:0,
       ph(photoBand), ph(photoCigar)
@@ -2064,11 +2124,11 @@
 
   async function exportLog(){
     if(!cigars.length){ toast("Nothing to export yet"); return; }
-    const cols=["Brand","Name","Band","Length","Origin","Wrapper","Binder","Filler","Flavors","Liquor","Rating","Strength","Price","Favorite","Qty","Notes"];
+    const cols=["Brand","Name","Shape","Band","Length","Origin","Wrapper","Binder","Filler","Flavors","Liquor","Rating","Strength","Price","Favorite","Qty","Notes"];
     const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
     const rows=[cols.join(",")];
     cigars.slice().sort((a,b)=>((a.brand||"")+" "+(a.name||"")).toLowerCase().localeCompare(((b.brand||"")+" "+(b.name||"")).toLowerCase())).forEach(c=>{
-      rows.push([c.brand,c.name,c.size,c.length,c.origin,c.wrapper,c.binder,c.filler,c.flavors,c.liquor,
+      rows.push([c.brand,c.name,c.shape,c.size,c.length,c.origin,c.wrapper,c.binder,c.filler,c.flavors,c.liquor,
         c.rating||"", c.profile?PROFILE_LABELS[c.profile-1]:"", c.price?"$".repeat(c.price):"",
         c.favorite?"Yes":"", c.quantity||"", c.notes].map(q).join(","));
     });
@@ -2118,7 +2178,7 @@
     const find=(...names)=>{ for(const n of names){ const i=header.findIndex(h=>h===n); if(i>=0) return i; } for(const n of names){ const i=header.findIndex(h=>h.includes(n)); if(i>=0) return i; } return -1; };
     const col={
       brand:find("brand"), name:find("name","line","series"),
-      size:find("band","vitola","size","shape"), length:find("length"),
+      shape:find("shape","vitola"), size:find("band","ring","size"), length:find("length"),
       origin:find("origin","country"), wrapper:find("wrapper"),
       binder:find("binder"), filler:find("filler"), flavors:find("flavor","flavour","taste"), liquor:find("liquor","pairing","drink"),
       rating:find("rating"), strength:find("strength","profile","body"),
@@ -2135,7 +2195,7 @@
       if(!brand && !name) continue;
       const rating=parseInt(g(col.rating),10); const qty=parseInt(g(col.qty),10);
       const fav=/^(y|yes|true|1|★|star)/i.test(g(col.favorite));
-      items.push({ brand, name, size:g(col.size), length:g(col.length), origin:g(col.origin),
+      items.push({ brand, name, shape:g(col.shape), size:g(col.size), length:g(col.length), origin:g(col.origin),
         wrapper:g(col.wrapper), binder:g(col.binder), filler:g(col.filler), flavors:g(col.flavors), liquor:g(col.liquor),
         rating:(rating>=1&&rating<=10)?rating:null, profile:prof(g(col.strength)), price:money(g(col.price)),
         favorite:fav, quantity:(qty>0?qty:0), notes:g(col.notes) });
