@@ -44,6 +44,7 @@ alter table public.cigars add column if not exists purchase_date date;
 alter table public.cigars add column if not exists favorite boolean default false;
 alter table public.cigars add column if not exists quantity int2 default 0;
 alter table public.cigars add column if not exists liquor  text default '';
+alter table public.cigars add column if not exists flavors text default '';
 
 -- 1b. Grant logged-in users access to the table through the API
 grant usage on schema public to anon, authenticated;
