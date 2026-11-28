@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="2%" r="95%">
+      <stop offset="0%" stop-color="#3b3e44"/>
+      <stop offset="55%" stop-color="#23252a"/>
+      <stop offset="100%" stop-color="#16171b"/>
+    </radialGradient>
+    <!-- cylindrical body shading (across the short axis) -->
+    <linearGradient id="body" x1="0" y1="206" x2="0" y2="306" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6b5033"/>
+      <stop offset="15%" stop-color="#c7a675"/>
+      <stop offset="38%" stop-color="#eed9af"/>
+      <stop offset="63%" stop-color="#c19763"/>
+      <stop offset="100%" stop-color="#553c24"/>
+    </linearGradient>
+    <radialGradient id="foot" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#8a6a42"/>
+      <stop offset="70%" stop-color="#6b4f30"/>
+      <stop offset="100%" stop-color="#43301c"/>
+    </radialGradient>
+    <linearGradient id="band" x1="0" y1="198" x2="0" y2="314" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8a6416"/>
+      <stop offset="20%" stop-color="#e8c56a"/>
+      <stop offset="45%" stop-color="#f6de93"/>
+      <stop offset="72%" stop-color="#c8962e"/>
+      <stop offset="100%" stop-color="#78550f"/>
+    </linearGradient>
+    <radialGradient id="ember" cx="46%" cy="44%" r="60%">
+      <stop offset="0%" stop-color="#ffe488"/>
+      <stop offset="34%" stop-color="#ff9f31"/>
+      <stop offset="68%" stop-color="#e9551b"/>
+      <stop offset="100%" stop-color="#9b2f10"/>
+    </radialGradient>
+    <radialGradient id="char" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#5b4c3e"/>
+      <stop offset="100%" stop-color="#2c251f"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8a2a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff8a2a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.2"/>
+    </filter>
+  </defs>
+
+  <!-- charcoal background (CSS rounds the corners when shown in-app) -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
+
+  <g transform="rotate(-18 256 256)">
+    <!-- ember glow -->
+    <circle cx="150" cy="256" r="66" fill="url(#glow)"/>
+
+    <!-- cigar body -->
+    <rect x="150" y="214" width="252" height="84" rx="42" fill="url(#body)"/>
+    <!-- cut foot at the right end -->
+    <ellipse cx="394" cy="256" rx="11" ry="41" fill="url(#foot)"/>
+    <ellipse cx="394" cy="256" rx="6" ry="30" fill="#7a5c38" opacity="0.6"/>
+    <!-- top sheen + bottom core shadow to round the cylinder -->
+    <rect x="176" y="223" width="196" height="15" rx="7.5" fill="#ffffff" opacity="0.20" filter="url(#soft)"/>
+    <rect x="176" y="282" width="208" height="12" rx="6" fill="#000000" opacity="0.18" filter="url(#soft)"/>
+
+    <!-- band -->
+    <rect x="300" y="206" width="64" height="100" rx="13" fill="url(#band)"/>
+    <rect x="308" y="212" width="48" height="12" rx="6" fill="#ffffff" opacity="0.28" filter="url(#soft)"/>
+    <rect x="306" y="290" width="52" height="10" rx="5" fill="#000000" opacity="0.22" filter="url(#soft)"/>
+    <!-- emblem -->
+    <rect x="320" y="244" width="24" height="24" rx="3" transform="rotate(45 332 256)" fill="#4a3310"/>
+    <rect x="324" y="248" width="9" height="9" rx="2" transform="rotate(45 332 256)" fill="#6b4c17" opacity="0.8"/>
+
+    <!-- lit ember -->
+    <circle cx="150" cy="256" r="41" fill="url(#char)"/>
+    <circle cx="150" cy="256" r="31" fill="url(#ember)"/>
+    <circle cx="146" cy="251" r="12" fill="#ffe89a"/>
+  </g>
+
+  <!-- smoke rising from the ember -->
+  <path d="M168 288 C 150 250 190 232 170 198 C 154 170 182 150 166 120"
+        fill="none" stroke="#d8d3ca" stroke-width="11" stroke-linecap="round"
+        opacity="0.45" filter="url(#soft)"/>
+  <path d="M168 288 C 150 250 190 232 170 198 C 154 170 182 150 166 120"
+        fill="none" stroke="#f0ece4" stroke-width="4" stroke-linecap="round"
+        opacity="0.35" filter="url(#soft)"/>
+</svg>
