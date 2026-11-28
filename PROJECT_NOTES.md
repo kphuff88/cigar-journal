@@ -91,6 +91,11 @@ _Last updated: 2026-11-28_
     email it). **Import cigars (CSV)** reads a spreadsheet back in (same format Export
     makes; lenient about column names). _(Setup: `supabase-wishlist.sql` for the wish
     list; import/export need no setup.)_
+13b. **Contact / feedback** (⋮ menu → **Contact**): signed-in users send you a
+    message through the app — your personal email is never shown or used. Messages
+    save to a `feedback` table, and a Supabase trigger pushes each new one to your
+    phone via **ntfy** (free app, no email). _(Setup: `supabase-feedback.sql` with
+    your own secret ntfy code + install the ntfy app and subscribe. See to-do.)_
 13. **Color themes** (⋮ menu → **Color theme**): pick from **Classic Brown, Blue,
     Purple, Red, or Green**. Each theme recolors the whole app (the brown/gold
     becomes a dark shade + accent of the chosen color). The choice is saved per
@@ -128,6 +133,9 @@ from any device.
       still saves, but those new fields won't be stored.
 - [ ] **Run `supabase-wishlist.sql`** in Supabase → SQL Editor (creates the Wish List
       table). Until then the ⋮ menu → **Wish list** screen says "Almost ready".
+- [ ] **Contact form + phone push:** edit `supabase-feedback.sql` to put in your own
+      secret ntfy code, run it in Supabase, then install the **ntfy** app and subscribe
+      to that code. Then ⋮ menu → **Contact** messages push to your phone (no email).
 - [x] **Scan band (AI auto-fill) is LIVE** — free Google AI key + `scan-band` Edge
       Function + `GEMINI_API_KEY` secret are all set up and working (tested 2026-11-27).
       Photograph a band → tap ✨ Scan → Brand & Name fill in automatically. Friends
