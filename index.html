@@ -155,7 +155,10 @@
   .combo{position:relative}
   .combo input{padding-right:40px}
   .combo-caret{position:absolute;top:0;right:0;height:100%;width:40px;border:none;background:none;color:#6b4a2a;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  .combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;background:#ffffff;border:1px solid var(--gold-dim);border-radius:11px;box-shadow:0 12px 28px #000a;max-height:232px;overflow:auto;padding:5px;-webkit-overflow-scrolling:touch}
+  .combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;background:#ffffff;border:1px solid var(--gold-dim);border-radius:11px;box-shadow:0 12px 28px #000a;max-height:232px;overflow-y:scroll;padding:5px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#b98a4e #eadfca;overscroll-behavior:contain}
+  .combo-list::-webkit-scrollbar{width:9px}
+  .combo-list::-webkit-scrollbar-track{background:#eadfca;border-radius:8px}
+  .combo-list::-webkit-scrollbar-thumb{background:#b98a4e;border-radius:8px;border:2px solid #eadfca}
   .combo-list[hidden]{display:none}
   .combo-list button{display:block;width:100%;text-align:left;background:none;border:none;color:#2b1a10;padding:13px 12px;font-size:19px;border-radius:8px;cursor:pointer}
   .combo-list button:hover,.combo-list button:focus{background:#f1e4d0;color:#2b1a10;outline:none}
@@ -711,7 +714,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.27-46";
+  const APP_VERSION = "2026.11.28-47";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1336,7 +1339,10 @@
       caret.addEventListener("click",e=>{ e.preventDefault(); if(list.hidden) showAll(); else close(); });
       input.addEventListener("focus",()=>{ list.hidden=!filter(); });
       input.addEventListener("input",()=>{ list.hidden=!filter(); });
-      list.addEventListener("pointerdown",e=>{ const b=e.target.closest("button"); if(!b) return; e.preventDefault(); input.value=b.dataset.val; close(); });
+      // Select on a real tap (click), not the first touch — so dragging to
+      // scroll the list no longer picks an item and closes it. The phone
+      // cancels the click automatically when the finger moves to scroll.
+      list.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; input.value=b.dataset.val; close(); });
       document.addEventListener("pointerdown",e=>{ if(!combo.contains(e.target)) close(); });
     });
   }
