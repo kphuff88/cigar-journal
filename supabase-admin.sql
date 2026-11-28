@@ -45,8 +45,10 @@ grant select, insert, update, delete on table public.cigars to service_role;
 -- 3. Seed the dropdown lists with the current defaults (only if empty)
 insert into public.app_options (category, value, sort_order)
 select v.category, v.value, v.sort_order from (values
-  ('origin','Cameroon',1),('origin','Cuba',2),('origin','Dominican',3),('origin','Ecuador',4),
-  ('origin','Honduras',5),('origin','Indonesia',6),('origin','Mexico',7),('origin','Nicaragua',8),('origin','US',9),
+  ('origin','Brazil',1),('origin','Cameroon',2),('origin','Colombia',3),('origin','Costa Rica',4),
+  ('origin','Cuba',5),('origin','Dominican',6),('origin','Ecuador',7),('origin','Honduras',8),
+  ('origin','Indonesia',9),('origin','Mexico',10),('origin','Nicaragua',11),('origin','Panama',12),
+  ('origin','Peru',13),('origin','US',14),
   ('wrapper','Connecticut Shade',1),('wrapper','Connecticut Broadleaf',2),('wrapper','Habano',3),('wrapper','Corojo',4),
   ('wrapper','Criollo',5),('wrapper','Sumatra',6),('wrapper','San Andrés',7),('wrapper','Cameroon',8),
   ('wrapper','Brazilian',9),('wrapper','Nicaraguan',10),('wrapper','Ecuadorian',11),('wrapper','Maduro',12),
