@@ -180,6 +180,7 @@
 
   .overlay{position:fixed;inset:0;z-index:50;background:#000d;display:none;overflow-y:auto}
   .overlay.open{display:block}
+  #legalOverlay{z-index:80}
   /* "Unsaved changes" confirmation */
   .confirm-leave{position:fixed;inset:0;z-index:70;background:#000b;display:none;align-items:center;justify-content:center;padding:24px}
   .confirm-leave.open{display:flex}
@@ -451,6 +452,7 @@
       <button id="installBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v5M9.5 10h5"/></svg></span>Add to Home Screen</button>
       <button id="helpBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 2.4"/><path d="M12 17h.01"/></svg></span>Help</button>
       <button id="contactBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg></span>Contact</button>
+      <button id="legalBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9.3 12l1.8 1.8 3.6-3.7"/></svg></span>Legal &amp; Privacy</button>
       <button id="themeBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-.9.8-1.6 1.7-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg></span>Color theme</button>
       <button id="exportBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>Export</button>
       <button id="importBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg></span>Import</button>
@@ -458,6 +460,7 @@
       <button id="adminBtn" style="display:none"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>Admin</button>
       <button id="logoutBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>Log out</button>
       <div class="menu-ver" id="menuVer"></div>
+      <div class="menu-ver" style="padding-top:0">© Kevin Huffman LLC</div>
     </div>
   </div>
 </header>
@@ -509,6 +512,7 @@
 
     <button class="go" id="authGo">Log in</button>
     <p class="fine" id="gateFine">Your email and password are stored securely by your Supabase backend. Photos and ratings are saved to your private cloud space.</p>
+    <p class="fine">By continuing you agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span> and confirm you're of legal smoking age (21+). © Kevin Huffman LLC</p>
   </div>
 </div>
 
@@ -1046,6 +1050,58 @@
   </div>
 </div>
 
+<!-- Legal & privacy -->
+<div class="overlay" id="legalOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="sheet-btn" id="legalClose">‹ Back</button>
+      <h2>Legal &amp; Privacy</h2>
+      <span style="width:52px"></span>
+    </div>
+    <p class="help-intro">Huffman's Cigar Log is owned and operated by <b>Kevin Huffman LLC</b>. Tap a topic to read it. This is a plain-language summary, not legal advice.</p>
+
+    <details class="help-sec" open>
+      <summary><span class="help-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9.3 12l1.8 1.8 3.6-3.7"/></svg></span>Privacy Policy</summary>
+      <div class="help-body">
+        <p><b>Who we are.</b> This app is operated by Kevin Huffman LLC (State of [STATE], USA).</p>
+        <p><b>What we collect.</b> The email and password you sign up with; the cigars you log (brand, name, photos, ratings, flavor and personal notes, and the like); any messages you send through Contact; and — only when you tap <b>Near me</b> — your device location, to find nearby shops.</p>
+        <p><b>How we use it.</b> To run the app. Your cigar log is private to you and syncs across the devices you sign in on. Shops you add appear in the shared shop directory for everyone.</p>
+        <p><b>Where it's stored.</b> Your account and data are held by our backend provider, Supabase. Payments are handled by Stripe — we never see your full card number.</p>
+        <p><b>Sharing.</b> We don't sell your data. We share it only with the services needed to run the app (Supabase, Stripe) or if the law requires it.</p>
+        <p><b>Your choices.</b> You can edit or delete your cigars anytime, and you can ask us to delete your whole account and its data — just use <b>⋮ menu → Contact</b>.</p>
+        <p><b>Changes.</b> We may update this policy; continuing to use the app means you accept the current version.</p>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary><span class="help-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h5"/></svg></span>Terms of Use</summary>
+      <div class="help-body">
+        <p><b>Agreement.</b> By using Huffman's Cigar Log you agree to these terms. If you don't agree, please don't use the app.</p>
+        <p><b>Who can use it.</b> It's for adults of legal smoking age (21+ in the US, or the legal age where you live).</p>
+        <p><b>Your account.</b> Keep your password private; you're responsible for activity under your account.</p>
+        <p><b>Subscription.</b> New accounts get a 15-day free trial, then $4.99 per year, billed through Stripe. You can cancel anytime and keep access through the end of the paid period. Fees aren't prorated or refunded except where the law requires.</p>
+        <p><b>Acceptable use.</b> Don't misuse the app, spam, or post illegal, false, or offensive content (for example in the shop directory). We may remove content or suspend accounts that break these terms.</p>
+        <p><b>Your content.</b> You keep ownership of what you add. You give us permission to store and display it as needed to run the app for you.</p>
+        <p><b>No warranty.</b> The app is provided "as is," without warranties of any kind, and is not medical, health, or professional advice.</p>
+        <p><b>Limitation of liability.</b> To the fullest extent allowed by law, Kevin Huffman LLC is not liable for indirect or incidental damages, and our total liability is limited to the amount you paid in the past 12 months.</p>
+        <p><b>Governing law.</b> These terms are governed by the laws of the State of [STATE], USA.</p>
+        <p><b>Contact.</b> Questions? Use <b>⋮ menu → Contact</b>.</p>
+      </div>
+    </details>
+
+    <details class="help-sec">
+      <summary><span class="help-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg></span>Age &amp; Tobacco</summary>
+      <div class="help-body">
+        <p>This app is only for <b>adults of legal smoking age</b> — 21 or older in the United States, or the legal age where you live. By using it, you confirm you meet that age.</p>
+        <p>Huffman's Cigar Log is a <b>personal journal</b> for cigars you choose to enjoy. It does <b>not</b> sell tobacco or help you buy it.</p>
+        <p>Nothing in the app is medical or health advice. Tobacco use carries health risks — please enjoy responsibly.</p>
+      </div>
+    </details>
+
+    <p class="help-intro" style="margin-top:16px">© <span id="legalYear">2026</span> Kevin Huffman LLC. All rights reserved.</p>
+  </div>
+</div>
+
 <!-- Hidden file picker for CSV import -->
 <input type="file" id="importFile" accept=".csv,text/csv,text/plain" style="display:none">
 
@@ -1090,7 +1146,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-95";
+  const APP_VERSION = "2026.11.28-96";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1299,7 +1355,7 @@
       $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
       $("#detailOverlay").classList.remove("open");
       $("#wishlistOverlay").classList.remove("open"); wishlist=[];
-      $("#helpOverlay").classList.remove("open"); $("#themeOverlay").classList.remove("open"); $("#contactOverlay").classList.remove("open");
+      $("#helpOverlay").classList.remove("open"); $("#themeOverlay").classList.remove("open"); $("#contactOverlay").classList.remove("open"); $("#legalOverlay").classList.remove("open");
       $("#payOverlay").classList.remove("open");
       $("#trialBar").style.display="none";
       $("#countPill").textContent="0";
@@ -2317,6 +2373,9 @@
   /* ---- Contact / feedback ---- */
   function openContact(){ $("#contactOverlay").classList.add("open"); $("#contactOverlay").scrollTop=0; }
   function closeContact(){ $("#contactOverlay").classList.remove("open"); }
+  /* ---- Legal & privacy ---- */
+  function openLegal(){ const y=$("#legalYear"); if(y) y.textContent=new Date().getFullYear(); $("#legalOverlay").classList.add("open"); $("#legalOverlay").scrollTop=0; }
+  function closeLegal(){ $("#legalOverlay").classList.remove("open"); }
   async function sendFeedback(){
     const message=$("#c_message").value.trim();
     const reply_email=$("#c_email").value.trim();
@@ -2504,6 +2563,9 @@
   $("#contactBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openContact(); });
   $("#contactClose").addEventListener("click",closeContact);
   $("#contactSend").addEventListener("click",sendFeedback);
+  $("#legalBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openLegal(); });
+  $("#legalClose").addEventListener("click",closeLegal);
+  document.querySelectorAll(".open-legal").forEach(el=>el.addEventListener("click",e=>{ e.preventDefault(); openLegal(); }));
   $("#themeBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openThemePicker(); });
   $("#themeClose").addEventListener("click",closeThemePicker);
   $("#themeGrid").addEventListener("click",e=>{ const c=e.target.closest(".theme-card"); if(c) applyTheme(c.dataset.theme); });
@@ -2518,7 +2580,7 @@
 
   window.addEventListener("keydown",e=>{ if(e.key==="Escape"){
     if($("#leaveOverlay").classList.contains("open")){ $("#leaveOverlay").classList.remove("open"); return; }
-    closeContact(); closeThemePicker(); closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail();
+    closeLegal(); closeContact(); closeThemePicker(); closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail();
   } });
   window.addEventListener("pagehide",freePhotoURLs);
 
