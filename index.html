@@ -691,6 +691,8 @@
       <div class="profile-ends"><span>Mild</span><span>Full</span></div>
     </div>
 
+    <div class="field"><label>Liquor pairing</label><input id="f_liquor" placeholder="e.g. Buffalo Trace bourbon, Diplomático rum…" autocomplete="off"></div>
+
     <div class="field"><label>Personal notes</label><textarea id="f_notes" placeholder="Flavors, draw, burn, pairing, where and when you smoked it…"></textarea></div>
 
     <button class="save-btn" id="saveBtn">Save Cigar</button>
@@ -966,7 +968,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-73";
+  const APP_VERSION = "2026.11.28-74";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1064,7 +1066,7 @@
   function setFav(b){ currentFav=!!b; const t=$("#favToggle"); t.classList.toggle("on",currentFav); t.innerHTML=SMILEY+(currentFav?" Favorite":" Not a favorite"); }
   function fmtDate(d){ if(!d) return ""; const x=new Date(d+"T00:00"); return isNaN(x)?d:x.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}); }
   function specHTML(c){
-    const specs=[["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler],["In humidor",c.quantity?String(c.quantity):""]].filter(s=>s[1]);
+    const specs=[["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler],["Liquor pairing",c.liquor],["In humidor",c.quantity?String(c.quantity):""]].filter(s=>s[1]);
     if(!specs.length) return "";
     return `<div class="spec-grid">`+specs.map((s,i)=>{
       const full=(specs.length%2===1 && i===specs.length-1)?" full":"";
@@ -1431,6 +1433,7 @@
     const origin=$("#f_origin").value.trim(), wrapper=$("#f_wrapper").value.trim(), binder=$("#f_binder").value.trim();
     const filler=[...document.querySelectorAll("#fillerGrid input:checked")].map(c=>c.value).join(", ");
     const size=$("#f_size").value.trim(), length=$("#f_length").value.trim();
+    const liquor=$("#f_liquor").value.trim();
     if(!brand && !name && !notes && !photoBand && !photoCigar){ toast("Add a photo or some details first"); return; }
     const btn=$("#saveBtn"); btn.disabled=true; btn.textContent="Saving…";
     try{
@@ -1456,10 +1459,10 @@
         if(error) throw error;
       }else if(photoCigar===null){ cigar_path=null; }
 
-      const row = { id, user_id:uid, brand, name, rating:currentRating, profile:currentProfile, price:currentPrice, favorite:currentFav, quantity, size, length, origin, wrapper, binder, filler, purchase_date, notes, band_path, cigar_path, updated_at:new Date().toISOString() };
+      const row = { id, user_id:uid, brand, name, rating:currentRating, profile:currentProfile, price:currentPrice, favorite:currentFav, quantity, size, length, origin, wrapper, binder, filler, liquor, purchase_date, notes, band_path, cigar_path, updated_at:new Date().toISOString() };
       if(!existing) row.created_at = new Date().toISOString();
       let { error } = await sb.from("cigars").upsert(row);
-      if(error && /schema cache|does not exist/i.test(error.message) && /profile|price|size|length|origin|wrapper|binder|filler|purchase_date|favorite|quantity/i.test(error.message)){
+      if(error && /schema cache|does not exist/i.test(error.message) && /profile|price|size|length|origin|wrapper|binder|filler|liquor|purchase_date|favorite|quantity/i.test(error.message)){
         // Newer columns not added in Supabase yet — save the core fields so nothing is lost.
         const core={ id, user_id:uid, brand, name, rating:currentRating, notes, band_path, cigar_path, updated_at:row.updated_at };
         if(!existing) core.created_at=row.created_at;
@@ -1571,6 +1574,7 @@
     $("#f_binder").value =c?c.binder||"":"";
     const fillerSel=(c&&c.filler)?c.filler.split(",").map(s=>s.trim()):[];
     document.querySelectorAll("#fillerGrid input").forEach(cb=>{ cb.checked=fillerSel.includes(cb.value); });
+    $("#f_liquor").value=c?c.liquor||"":"";
     $("#f_notes").value=c?c.notes||"":"";
     $("#detailOverlay").classList.remove("open");
     const ov=$("#editorOverlay"); ov.classList.add("open"); ov.scrollTop=0;
@@ -1582,7 +1586,7 @@
     const ph=p=> p ? (p.blob ? "blob:"+(p.blob.size||0) : "path:"+(p.path||"")) : "";
     return JSON.stringify([
       $("#f_brand").value, $("#f_name").value, $("#f_size").value, $("#f_length").value,
-      $("#f_origin").value, $("#f_wrapper").value, $("#f_binder").value, fillers, $("#f_notes").value,
+      $("#f_origin").value, $("#f_wrapper").value, $("#f_binder").value, fillers, $("#f_liquor").value, $("#f_notes").value,
       currentRating, currentProfile, currentPrice, currentFav?1:0,
       ph(photoBand), ph(photoCigar)
     ]);
@@ -2031,11 +2035,11 @@
 
   async function exportLog(){
     if(!cigars.length){ toast("Nothing to export yet"); return; }
-    const cols=["Brand","Name","Band","Length","Origin","Wrapper","Binder","Filler","Rating","Strength","Price","Favorite","Qty","Notes"];
+    const cols=["Brand","Name","Band","Length","Origin","Wrapper","Binder","Filler","Liquor","Rating","Strength","Price","Favorite","Qty","Notes"];
     const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
     const rows=[cols.join(",")];
     cigars.slice().sort((a,b)=>((a.brand||"")+" "+(a.name||"")).toLowerCase().localeCompare(((b.brand||"")+" "+(b.name||"")).toLowerCase())).forEach(c=>{
-      rows.push([c.brand,c.name,c.size,c.length,c.origin,c.wrapper,c.binder,c.filler,
+      rows.push([c.brand,c.name,c.size,c.length,c.origin,c.wrapper,c.binder,c.filler,c.liquor,
         c.rating||"", c.profile?PROFILE_LABELS[c.profile-1]:"", c.price?"$".repeat(c.price):"",
         c.favorite?"Yes":"", c.quantity||"", c.notes].map(q).join(","));
     });
@@ -2087,7 +2091,7 @@
       brand:find("brand"), name:find("name","line","series"),
       size:find("band","vitola","size","shape"), length:find("length"),
       origin:find("origin","country"), wrapper:find("wrapper"),
-      binder:find("binder"), filler:find("filler"),
+      binder:find("binder"), filler:find("filler"), liquor:find("liquor","pairing","drink"),
       rating:find("rating"), strength:find("strength","profile","body"),
       price:find("price"), favorite:find("favorite","favourite"),
       qty:find("qty","quantity","count"), notes:find("notes","note","comment","review")
@@ -2103,7 +2107,7 @@
       const rating=parseInt(g(col.rating),10); const qty=parseInt(g(col.qty),10);
       const fav=/^(y|yes|true|1|★|star)/i.test(g(col.favorite));
       items.push({ brand, name, size:g(col.size), length:g(col.length), origin:g(col.origin),
-        wrapper:g(col.wrapper), binder:g(col.binder), filler:g(col.filler),
+        wrapper:g(col.wrapper), binder:g(col.binder), filler:g(col.filler), liquor:g(col.liquor),
         rating:(rating>=1&&rating<=10)?rating:null, profile:prof(g(col.strength)), price:money(g(col.price)),
         favorite:fav, quantity:(qty>0?qty:0), notes:g(col.notes) });
     }
