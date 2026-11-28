@@ -593,6 +593,27 @@
       <button type="button" class="fav-toggle" id="favToggle">🙂 Not a favorite</button>
     </div>
 
+    <div class="field">
+      <label>Your rating</label>
+      <div class="stars-input" id="starsInput">
+        <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span><span data-v="6">★</span><span data-v="7">★</span><span data-v="8">★</span><span data-v="9">★</span><span data-v="10">★</span>
+      </div>
+      <div class="rate-hint" id="rateHint">Tap to rate — tap the same star again to clear</div>
+    </div>
+
+    <div class="field">
+      <label>Price</label>
+      <div class="dollars-input" id="dollarsInput">
+        <span data-v="1">$</span><span data-v="2">$</span><span data-v="3">$</span><span data-v="4">$</span><span data-v="5">$</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Profile <span class="profile-label" id="profileLabel"></span></label>
+      <div class="profile-strip" id="profileStrip"></div>
+      <div class="profile-ends"><span>Mild</span><span>Full</span></div>
+    </div>
+
     <div class="row">
       <div class="field"><label>Brand</label><input id="f_brand" placeholder="e.g. Padrón" autocomplete="off"></div>
       <div class="field"><label>Name</label><input id="f_name" placeholder="e.g. 1964 Anniversary" autocomplete="off"></div>
@@ -695,27 +716,6 @@
         <label class="check"><input type="checkbox" value="Floral">Floral</label>
       </div>
     </div>
-    <div class="field">
-      <label>Your rating</label>
-      <div class="stars-input" id="starsInput">
-        <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span><span data-v="6">★</span><span data-v="7">★</span><span data-v="8">★</span><span data-v="9">★</span><span data-v="10">★</span>
-      </div>
-      <div class="rate-hint" id="rateHint">Tap to rate — tap the same star again to clear</div>
-    </div>
-
-    <div class="field">
-      <label>Price</label>
-      <div class="dollars-input" id="dollarsInput">
-        <span data-v="1">$</span><span data-v="2">$</span><span data-v="3">$</span><span data-v="4">$</span><span data-v="5">$</span>
-      </div>
-    </div>
-
-    <div class="field">
-      <label>Profile <span class="profile-label" id="profileLabel"></span></label>
-      <div class="profile-strip" id="profileStrip"></div>
-      <div class="profile-ends"><span>Mild</span><span>Full</span></div>
-    </div>
-
     <div class="field"><label>Liquor pairing</label><input id="f_liquor" placeholder="e.g. Buffalo Trace bourbon, Diplomático rum…" autocomplete="off"></div>
 
     <div class="field"><label>Personal notes</label><textarea id="f_notes" placeholder="Flavors, draw, burn, pairing, where and when you smoked it…"></textarea></div>
@@ -993,7 +993,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-75";
+  const APP_VERSION = "2026.11.28-76";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
