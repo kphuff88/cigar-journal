@@ -588,6 +588,11 @@
 
     <button type="button" class="scan-btn" id="scanBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M12 3l1.6 3.9L17.5 8l-3.9 1.6L12 13l-1.6-3.4L6.5 8l3.9-1.1z"/><path d="M18 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Scan band to fill Brand &amp; Name</button>
 
+    <div class="row">
+      <div class="field"><label>Brand</label><input id="f_brand" placeholder="e.g. Padrón" autocomplete="off"></div>
+      <div class="field"><label>Name</label><input id="f_name" placeholder="e.g. 1964 Anniversary" autocomplete="off"></div>
+    </div>
+
     <div class="field">
       <label>Favorite</label>
       <button type="button" class="fav-toggle" id="favToggle">🙂 Not a favorite</button>
@@ -612,11 +617,6 @@
       <label>Profile <span class="profile-label" id="profileLabel"></span></label>
       <div class="profile-strip" id="profileStrip"></div>
       <div class="profile-ends"><span>Mild</span><span>Full</span></div>
-    </div>
-
-    <div class="row">
-      <div class="field"><label>Brand</label><input id="f_brand" placeholder="e.g. Padrón" autocomplete="off"></div>
-      <div class="field"><label>Name</label><input id="f_name" placeholder="e.g. 1964 Anniversary" autocomplete="off"></div>
     </div>
 
     <div class="row">
@@ -993,7 +993,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-76";
+  const APP_VERSION = "2026.11.28-77";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
