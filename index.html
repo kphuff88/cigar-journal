@@ -909,7 +909,7 @@
       <input type="file" id="s_photoInput" accept="image/*" capture="environment" hidden>
       <div class="shop-photo-pick" id="s_photoPick">
         <img id="s_photoPreview" alt="Shop photo">
-        <div class="shop-photo-ph" id="s_photoPh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Add a photo of the shop</div>
+        <div class="shop-photo-ph" id="s_photoPh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Add a photo — choose a file or paste an image</div>
       </div>
       <button type="button" class="link-btn muted" id="s_photoRemove" style="display:none;margin-top:6px">Remove photo</button>
     </div>
@@ -1209,7 +1209,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-105";
+  const APP_VERSION = "2026.11.29-106";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2642,6 +2642,17 @@
   $("#s_photoPick").addEventListener("click",()=>$("#s_photoInput").click());
   $("#s_photoInput").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; if(f) onShopPhotoPicked(f); });
   $("#s_photoRemove").addEventListener("click",e=>{ e.stopPropagation(); removeShopPhoto(); });
+  // Paste an image from the clipboard while the shop form is open (desktop)
+  document.addEventListener("paste",e=>{
+    const ov=$("#shopFormOverlay"); if(!ov||!ov.classList.contains("open")) return;
+    const items=(e.clipboardData&&e.clipboardData.items)||[];
+    for(const it of items){
+      if(it.type && it.type.indexOf("image")===0){
+        const f=it.getAsFile();
+        if(f){ e.preventDefault(); onShopPhotoPicked(f); toast("Photo pasted ✓"); return; }
+      }
+    }
+  });
   $("#nearMeBtn").addEventListener("click",nearMe);
   $("#shopSearch").addEventListener("input",renderShops);
   $("#editCancel").addEventListener("click",closeEditor);
