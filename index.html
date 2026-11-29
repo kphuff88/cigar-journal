@@ -440,6 +440,12 @@
   .loc-status{font-size:13px;color:var(--faint);margin-bottom:14px;min-height:16px}
   .loc-status.ok{color:var(--green)}
   .shop-card{display:flex;flex-direction:column;padding:14px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line-soft)}
+  .shop-card .sphoto{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:10px;background:var(--field);display:block}
+  .shop-photo-pick{position:relative;border:1.5px dashed var(--line-soft);border-radius:12px;overflow:hidden;background:var(--field);min-height:120px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .shop-photo-pick img{width:100%;max-height:240px;object-fit:cover;display:none}
+  .shop-photo-pick.has-photo img{display:block}
+  .shop-photo-pick.has-photo .shop-photo-ph{display:none}
+  .shop-photo-ph{color:var(--muted);font-size:14.5px;padding:30px 12px;text-align:center}
   .shop-card .sname{font-size:17px;font-weight:600}
   .shop-card .saddr{font-size:13.5px;color:var(--muted);margin-top:2px}
   .shop-card .shop-note{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45;white-space:pre-wrap}
@@ -899,6 +905,14 @@
     <div class="field"><label>Address</label><input id="s_address" placeholder="Street address" autocomplete="off"></div>
     <div class="field"><label>City / State</label><input id="s_city" placeholder="e.g. Columbus, OH" autocomplete="off"></div>
     <div class="field"><label>Notes</label><textarea id="s_notes" placeholder="Lounge? Walk-in humidor? Hours? Great selection?"></textarea></div>
+    <div class="field"><label>Photo (optional)</label>
+      <input type="file" id="s_photoInput" accept="image/*" capture="environment" hidden>
+      <div class="shop-photo-pick" id="s_photoPick">
+        <img id="s_photoPreview" alt="Shop photo">
+        <div class="shop-photo-ph" id="s_photoPh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Add a photo of the shop</div>
+      </div>
+      <button type="button" class="link-btn muted" id="s_photoRemove" style="display:none;margin-top:6px">Remove photo</button>
+    </div>
     <button class="loc-btn" id="s_locBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px"><path d="M12 22c4.5-5 7-8 7-11a7 7 0 1 0-14 0c0 3 2.5 6 7 11z"/><circle cx="12" cy="11" r="2.6"/></svg>Use my current location</button>
     <div class="loc-status" id="s_locStatus"></div>
     <button class="save-btn" id="shopSave">Save Shop</button>
@@ -1195,7 +1209,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.28-103";
+  const APP_VERSION = "2026.11.29-104";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1272,6 +1286,9 @@
   let authMode = "login";
   const photoURLs = new Map();   // storage path -> objectURL
   let shops = [], myLoc = null, shopEditingId = null, shopLoc = null;
+  let shopPhotoBlob = null, shopPhotoPath = "", shopPhotoCleared = false, shopPhotoPreviewUrl = "";
+  const SHOP_BUCKET = "shop-photos";
+  function shopPhotoURL(path){ return path ? `${SUPABASE_URL}/storage/v1/object/public/${SHOP_BUCKET}/${path}` : ""; }
   const splashStart = Date.now();
   function hideSplash(){
     const s=$("#splash"); if(!s || s.classList.contains("hide")) return;
@@ -2181,6 +2198,7 @@
       const dist=(myLoc && s._dist!=null && s._dist!==Infinity)?`<span class="sdist">${s._dist<0.1?"you're here":s._dist.toFixed(1)+" mi away"}</span>`:"";
       const mine=s.created_by===session.user.id;
       return `<div class="shop-card">
+        ${s.photo_path?`<img class="sphoto" src="${esc(shopPhotoURL(s.photo_path))}" alt="${esc(s.name)}" loading="lazy">`:""}
         <div class="sname">${esc(s.name)}</div>
         ${addr?`<div class="saddr">${esc(addr)}</div>`:""}
         ${s.notes?`<div class="shop-note">${esc(s.notes)}</div>`:""}
@@ -2232,7 +2250,34 @@
     $("#s_notes").value=s?s.notes||"":"";
     shopLoc = (s && s.lat!=null) ? {lat:s.lat,lng:s.lng} : null;
     setLocStatus(shopLoc?"Location saved ✓":"", !!shopLoc);
+    // photo
+    if(shopPhotoPreviewUrl){ try{ URL.revokeObjectURL(shopPhotoPreviewUrl); }catch(e){} shopPhotoPreviewUrl=""; }
+    shopPhotoBlob=null; shopPhotoCleared=false;
+    shopPhotoPath = (s && s.photo_path) ? s.photo_path : "";
+    setShopPhotoPreview(shopPhotoPath ? shopPhotoURL(shopPhotoPath) : "");
+    $("#s_photoInput").value="";
     const ov=$("#shopFormOverlay"); ov.classList.add("open"); ov.scrollTop=0;
+  }
+  function setShopPhotoPreview(url){
+    const pick=$("#s_photoPick"), img=$("#s_photoPreview"), rm=$("#s_photoRemove");
+    if(url){ img.src=url; pick.classList.add("has-photo"); rm.style.display="inline-block"; }
+    else { img.removeAttribute("src"); pick.classList.remove("has-photo"); rm.style.display="none"; }
+  }
+  async function onShopPhotoPicked(file){
+    if(!file) return;
+    try{
+      const blob=await processImage(file);
+      shopPhotoBlob=blob; shopPhotoCleared=false;
+      if(shopPhotoPreviewUrl){ try{ URL.revokeObjectURL(shopPhotoPreviewUrl); }catch(e){} }
+      shopPhotoPreviewUrl=URL.createObjectURL(blob);
+      setShopPhotoPreview(shopPhotoPreviewUrl);
+    }catch(e){ toast("Couldn't read that photo — try another"); }
+  }
+  function removeShopPhoto(){
+    shopPhotoBlob=null; shopPhotoCleared=true;
+    if(shopPhotoPreviewUrl){ try{ URL.revokeObjectURL(shopPhotoPreviewUrl); }catch(e){} shopPhotoPreviewUrl=""; }
+    $("#s_photoInput").value="";
+    setShopPhotoPreview("");
   }
   function closeShopForm(){ $("#shopFormOverlay").classList.remove("open"); shopEditingId=null; }
   async function useCurrentLoc(){
@@ -2277,9 +2322,34 @@
     try{
       let loc=shopLoc;
       if(!loc && (address||city)){ setLocStatus("Looking up address…",false); loc=await geocode([address,city].filter(Boolean).join(", ")); if(loc) setLocStatus("Found the address ✓",true); }
-      const row={ name, address, city, notes, lat:loc?loc.lat:null, lng:loc?loc.lng:null, created_by:session.user.id };
-      if(shopEditingId){ const { error }=await sb.from("shops").update(row).eq("id",shopEditingId); if(error) throw error; }
-      else { const { error }=await sb.from("shops").insert(row); if(error) throw error; }
+      // Handle the photo (upload new, keep existing, or clear)
+      let photo_path = shopPhotoPath;
+      if(shopPhotoBlob){
+        btn.textContent="Uploading photo…";
+        const path = (shopPhotoPath && shopPhotoPath.indexOf(session.user.id+"/")===0)
+          ? shopPhotoPath
+          : `${session.user.id}/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.jpg`;
+        const { error:upErr } = await sb.storage.from(SHOP_BUCKET).upload(path, shopPhotoBlob, {upsert:true, contentType:"image/jpeg"});
+        if(upErr){
+          if(/bucket|not found|does not exist/i.test(upErr.message||"")){ toast("Photo storage isn't set up yet — run supabase-shop-photos.sql. Saving without the photo.", true); photo_path=""; }
+          else throw upErr;
+        } else { photo_path=path; }
+        btn.textContent="Saving…";
+      } else if(shopPhotoCleared){
+        if(shopPhotoPath){ try{ await sb.storage.from(SHOP_BUCKET).remove([shopPhotoPath]); }catch(e){} }
+        photo_path="";
+      }
+      const row={ name, address, city, notes, lat:loc?loc.lat:null, lng:loc?loc.lng:null, created_by:session.user.id, photo_path };
+      let saveErr=null;
+      if(shopEditingId){ const { error }=await sb.from("shops").update(row).eq("id",shopEditingId); saveErr=error; }
+      else { const { error }=await sb.from("shops").insert(row); saveErr=error; }
+      // If the photo_path column doesn't exist yet, save the rest so nothing is lost
+      if(saveErr && /photo_path|column .* does not exist|schema cache/i.test(saveErr.message||"")){
+        delete row.photo_path;
+        if(shopEditingId){ const { error }=await sb.from("shops").update(row).eq("id",shopEditingId); if(error) throw error; }
+        else { const { error }=await sb.from("shops").insert(row); if(error) throw error; }
+        toast("Saved — but photos need supabase-shop-photos.sql run once.", true);
+      } else if(saveErr){ throw saveErr; }
       closeShopForm(); await loadShops(); toast("Shop saved ✓");
     }catch(err){ toast((err&&err.message)||"Couldn't save shop"); }
     finally{ btn.disabled=false; btn.textContent="Save Shop"; }
@@ -2559,6 +2629,9 @@
   $("#shopSave").addEventListener("click",saveShop);
   $("#shopDelete").addEventListener("click",deleteShop);
   $("#s_locBtn").addEventListener("click",useCurrentLoc);
+  $("#s_photoPick").addEventListener("click",()=>$("#s_photoInput").click());
+  $("#s_photoInput").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; if(f) onShopPhotoPicked(f); });
+  $("#s_photoRemove").addEventListener("click",e=>{ e.stopPropagation(); removeShopPhoto(); });
   $("#nearMeBtn").addEventListener("click",nearMe);
   $("#shopSearch").addEventListener("input",renderShops);
   $("#editCancel").addEventListener("click",closeEditor);
