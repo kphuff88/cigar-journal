@@ -159,6 +159,7 @@
 
   .main-controls{display:flex;gap:10px;align-items:stretch;margin:0 0 8px}
   .main-controls .cigar-jump{flex:1;margin:0}
+  .main-controls #strengthFilter{flex:0 0 42%}
   .list-filters{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
   .list-filters input,.list-filters select{min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);font-size:15px}
   .list-filters input{flex:1.3}
@@ -170,7 +171,6 @@
   .fav-toggle{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;text-align:left}
   .fav-toggle.on{color:var(--neon);border-color:var(--neon);box-shadow:0 0 11px -3px var(--neon)}
   .card .fav-dot{color:#c0922f;font-size:18px}
-  .qty-badge{font-size:12px;color:var(--muted);background:#ffffff10;border:1px solid var(--line-soft);border-radius:999px;padding:2px 9px}
 
   .cigar-jump{width:100%;padding:12px 40px 12px 14px;border-radius:12px;border:2px solid var(--gold-dim);background:var(--field);color:var(--text);font-size:15px;margin:0 0 14px;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b6a28b' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
   .cigar-jump:focus{outline:2px solid var(--gold-dim)}
@@ -186,7 +186,6 @@
   .card .rating-num{color:#555;font-weight:500;font-size:13px;letter-spacing:0;margin-left:2px;vertical-align:1px}
   .card .stars .off{color:#dac9ab}
   .card .norate{font-size:13px;color:#9a8c78}
-  .card .qty-badge{color:#6b5a44;background:#00000008;border-color:#e0d4bf}
   .card-meta{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
   .mini-profile{display:flex;gap:2px}
   .mini-profile .mpb{width:15px;height:13px;border-radius:2px}
@@ -558,6 +557,12 @@
   </div>
   <div class="main-controls">
     <select id="cigarJump" class="cigar-jump"><option value="">Jump to a cigar…</option></select>
+    <select id="strengthFilter" class="cigar-jump" aria-label="Filter by strength">
+      <option value="">All strengths</option>
+      <option value="mild">Mild</option>
+      <option value="medium">Medium</option>
+      <option value="full">Full</option>
+    </select>
     <button id="favFilterBtn" class="fav-chip" title="Show favorites only" aria-label="Show favorites only"><svg class="smiley" viewBox="0 0 24 24" fill="url(#flameGrad)" stroke="#a8300f" stroke-width="0.5" stroke-linejoin="round"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z"/></svg></button>
   </div>
   <div class="grid" id="list"></div>
@@ -1259,7 +1264,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-117";
+  const APP_VERSION = "2026.11.29-118";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1310,9 +1315,11 @@
   let editingId = null;
   let editorBaseline = "";   // snapshot of the form when the editor opened, to detect unsaved changes
   let photoBand = null;   // {blob} new upload, or {path} existing, or null
-  let currentRating = 0, currentProfile = 0, currentPrice = 0, currentQty = 0, currentFav = false;
+  let currentRating = 0, currentProfile = 0, currentPrice = 0, currentFav = false;
   let sortMode = 'newest';   // sortSelect value; 'favorites' also filters to favorites
   let searchTerm = '';
+  let strengthFilter = '';
+  const STRENGTH_RANGES={ mild:[1,2], medium:[3,5], full:[6,7] };
   function sortItems(items){
     const n=v=>(+v||0);
     const s=(a,b)=>((a||'')+'').toLowerCase().localeCompare(((b||'')+'').toLowerCase());
@@ -1331,6 +1338,8 @@
     if(sortMode==='favorites') items=items.filter(c=>c.favorite);
     const q=searchTerm.trim().toLowerCase();
     if(q) items=items.filter(c=>((c.brand||'')+' '+(c.name||'')+' '+(c.flavors||'')).toLowerCase().includes(q));
+    const sr=STRENGTH_RANGES[strengthFilter];
+    if(sr) items=items.filter(c=>c.profile>=sr[0] && c.profile<=sr[1]);
     return sortItems(items);
   }
   let authMode = "login";
@@ -1382,7 +1391,7 @@
   function setFav(b){ currentFav=!!b; const t=$("#favToggle"); t.classList.toggle("on",currentFav); t.innerHTML=FLAME+(currentFav?" Favorite":" Not a favorite"); }
   function fmtDate(d){ if(!d) return ""; const x=new Date(d+"T00:00"); return isNaN(x)?d:x.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}); }
   function specHTML(c){
-    const specs=[["Shape",c.shape],["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler],["Flavors",c.flavors],["Liquor pairing",c.liquor],["In humidor",c.quantity?String(c.quantity):""]].filter(s=>s[1]);
+    const specs=[["Shape",c.shape],["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler],["Flavors",c.flavors],["Liquor pairing",c.liquor]].filter(s=>s[1]);
     if(!specs.length) return "";
     return `<div class="spec-grid">`+specs.map((s,i)=>{
       const full=(specs.length%2===1 && i===specs.length-1)?" full":"";
@@ -1492,7 +1501,7 @@
     }else{
       username=""; loadedUserId=null; cigars=[]; freePhotoURLs();
       isAdminUser=false; { const ab=$("#adminBtn"); if(ab) ab.style.display="none"; } $("#adminOverlay").classList.remove("open");
-      sortMode='newest'; searchTerm=''; { const ss=$("#sortSelect"); if(ss) ss.value='newest'; const ls=$("#listSearch"); if(ls) ls.value=''; const fb=$("#favFilterBtn"); if(fb) fb.classList.remove("on"); }
+      sortMode='newest'; searchTerm=''; strengthFilter=''; { const ss=$("#sortSelect"); if(ss) ss.value='newest'; const ls=$("#listSearch"); if(ls) ls.value=''; const sf=$("#strengthFilter"); if(sf) sf.value=''; const fb=$("#favFilterBtn"); if(fb) fb.classList.remove("on"); }
       $("#menuUser").innerHTML = "";
       $("#list").innerHTML="";
       $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
@@ -1760,13 +1769,9 @@
     try{
       const uid=session.user.id;
       const existing = editingId ? cigars.find(c=>c.id===editingId) : null;
-      // Purchase date and quantity are no longer edited in the form; keep any existing values untouched.
-      const purchase_date = existing ? (existing.purchase_date || null) : null;
-      const quantity = existing ? (existing.quantity || 0) : 0;
       const id = editingId || (crypto.randomUUID ? crypto.randomUUID() : "c"+Date.now()+Math.random().toString(36).slice(2));
 
       let band_path  = existing ? existing.band_path  : null;
-      let cigar_path = existing ? existing.cigar_path : null;
 
       if(photoBand && photoBand.blob){
         band_path = `${uid}/${id}-band.jpg`;
@@ -1774,28 +1779,25 @@
         if(error) throw error;
       }else if(photoBand===null){ band_path=null; }
 
-      const row = { id, user_id:uid, brand, name, rating:currentRating, profile:currentProfile, price:currentPrice, favorite:currentFav, quantity, size, length, shape, origin, wrapper, binder, filler, flavors, liquor, purchase_date, notes, band_path, cigar_path, updated_at:new Date().toISOString() };
+      const row = { id, user_id:uid, brand, name, rating:currentRating, profile:currentProfile, price:currentPrice, favorite:currentFav, size, length, shape, origin, wrapper, binder, filler, flavors, liquor, notes, band_path, updated_at:new Date().toISOString() };
       if(!existing) row.created_at = new Date().toISOString();
       let { error } = await sb.from("cigars").upsert(row);
-      if(error && /schema cache|does not exist/i.test(error.message) && /profile|price|size|length|shape|origin|wrapper|binder|filler|flavors|liquor|purchase_date|favorite|quantity/i.test(error.message)){
+      if(error && /schema cache|does not exist/i.test(error.message) && /profile|price|size|length|shape|origin|wrapper|binder|filler|flavors|liquor|favorite/i.test(error.message)){
         // Newer columns not added in Supabase yet — save the core fields so nothing is lost.
-        const core={ id, user_id:uid, brand, name, rating:currentRating, notes, band_path, cigar_path, updated_at:row.updated_at };
+        const core={ id, user_id:uid, brand, name, rating:currentRating, notes, band_path, updated_at:row.updated_at };
         if(!existing) core.created_at=row.created_at;
         ({ error } = await sb.from("cigars").upsert(core));
         if(!error) toast("Saved — run the latest setup SQL in Supabase to store the new fields");
       }
       if(error) throw error;
 
-      // tidy storage: remove photos that were cleared (replacements overwrite the same path)
+      // tidy storage: remove the band photo if it was cleared
       const orphans=[];
-      if(existing){
-        if(existing.band_path && !band_path) orphans.push(existing.band_path);
-        if(existing.cigar_path && !cigar_path) orphans.push(existing.cigar_path);
-      }
+      if(existing && existing.band_path && !band_path) orphans.push(existing.band_path);
       if(orphans.length){ try{ await sb.storage.from(BUCKET).remove(orphans); }catch(e){} }
 
-      // refresh cache entry so changed photos reload
-      [band_path,cigar_path].forEach(p=>{ if(p&&photoURLs.has(p)){ URL.revokeObjectURL(photoURLs.get(p)); photoURLs.delete(p); } });
+      // refresh cache entry so a changed photo reloads
+      if(band_path && photoURLs.has(band_path)){ URL.revokeObjectURL(photoURLs.get(band_path)); photoURLs.delete(band_path); }
       const i=cigars.findIndex(c=>c.id===id);
       if(i>-1) cigars[i]=Object.assign(cigars[i],row); else cigars.unshift(row);
       render(); forceCloseEditor(); toast("Saved ✓");
@@ -1809,7 +1811,7 @@
     if(!confirm("Delete this cigar from your log?")) return;
     const c=cigars.find(x=>x.id===editingId);
     try{
-      const paths=[c&&c.band_path, c&&c.cigar_path].filter(Boolean);
+      const paths=[c&&c.band_path].filter(Boolean);
       if(paths.length) await sb.storage.from(BUCKET).remove(paths);
       const { error } = await sb.from("cigars").delete().eq("id",editingId);
       if(error) throw error;
@@ -1834,8 +1836,8 @@
     $("#countPill").textContent=cigars.length;
     const list=$("#list");
     if(!items.length){
-      list.innerHTML = searchTerm.trim()
-        ? `<div class="empty"><div class="big">🔍</div><p>No cigars match “${esc(searchTerm.trim())}”.</p></div>`
+      list.innerHTML = (searchTerm.trim() || strengthFilter)
+        ? `<div class="empty"><div class="big">🔍</div><p>No cigars match your filters.</p></div>`
         : sortMode==='favorites'
           ? `<div class="empty"><div class="big">${FLAME}</div><p>No favorites yet — open a cigar and mark it a favorite.</p></div>`
           : `<div class="empty"><div class="big">🚬</div><p><b>No cigars logged yet.</b></p><p>Tap <b>Add Cigar</b> to snap the band and the cigar, rate it, and jot your notes.</p></div>`;
@@ -1847,7 +1849,6 @@
       const bits=[];
       if(c.profile) bits.push(`<span class="mini-profile">${miniProfileHTML(c.profile)}</span>`);
       if(c.price) bits.push(`<span class="dollars">${dollars(c.price)}</span>`);
-      if(c.quantity) bits.push(`<span class="qty-badge">×${c.quantity}</span>`);
       const meta = bits.length?`<div class="card-meta">${bits.join("")}</div>`:"";
       const fav = c.favorite?' <span class="fav-dot">'+FLAME+'</span>':'';
       return `<div class="card" data-id="${esc(c.id)}">${thumb}
@@ -1873,7 +1874,6 @@
     currentProfile=c?(c.profile||0):0;
     currentPrice=c?(c.price||0):0;
     currentFav=c?!!c.favorite:false;
-    currentQty=c?(c.quantity||0):0;
     paintSlot("slotBand","Band",photoBand,"band");
     setStars(currentRating);
     setProfile(currentProfile);
@@ -2141,7 +2141,7 @@
   function cigarSummary(c){
     const title=`Cigar: ${[c.brand,c.name].filter(Boolean).join(" ")||"Unnamed cigar"}`;
     const lines=[[c.brand,c.name].filter(Boolean).join(" ")||"A cigar",""];
-    [["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler],["Purchased",fmtDate(c.purchase_date)]]
+    [["Band",c.size],["Length",c.length],["Origin",c.origin],["Wrapper",c.wrapper],["Binder",c.binder],["Filler",c.filler]]
       .filter(s=>s[1]).forEach(s=>lines.push(`${s[0]}: ${s[1]}`));
     if(c.rating)  lines.push(`My rating: ${c.rating}/10`);
     if(c.profile) lines.push(`Strength: ${PROFILE_LABELS[c.profile-1]}`);
@@ -2454,13 +2454,13 @@
 
   async function exportLog(){
     if(!cigars.length){ toast("Nothing to export yet"); return; }
-    const cols=["Brand","Name","Shape","Band","Length","Origin","Wrapper","Binder","Filler","Flavors","Liquor","Rating","Strength","Price","Favorite","Qty","Notes"];
+    const cols=["Brand","Name","Shape","Band","Length","Origin","Wrapper","Binder","Filler","Flavors","Liquor","Rating","Strength","Price","Favorite","Notes"];
     const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
     const rows=[cols.join(",")];
     cigars.slice().sort((a,b)=>((a.brand||"")+" "+(a.name||"")).toLowerCase().localeCompare(((b.brand||"")+" "+(b.name||"")).toLowerCase())).forEach(c=>{
       rows.push([c.brand,c.name,c.shape,c.size,c.length,c.origin,c.wrapper,c.binder,c.filler,c.flavors,c.liquor,
         c.rating||"", c.profile?PROFILE_LABELS[c.profile-1]:"", c.price?"$".repeat(c.price):"",
-        c.favorite?"Yes":"", c.quantity||"", c.notes].map(q).join(","));
+        c.favorite?"Yes":"", c.notes].map(q).join(","));
     });
     const fname="cigar-log-"+new Date().toISOString().slice(0,10)+".csv";
     const blob=new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
@@ -2513,7 +2513,7 @@
       binder:find("binder"), filler:find("filler"), flavors:find("flavor","flavour","taste"), liquor:find("liquor","pairing","drink"),
       rating:find("rating"), strength:find("strength","profile","body"),
       price:find("price"), favorite:find("favorite","favourite"),
-      qty:find("qty","quantity","count"), notes:find("notes","note","comment","review")
+      notes:find("notes","note","comment","review")
     };
     const prof=s=>{ const i=PROFILE_LABELS.findIndex(l=>l.toLowerCase()===String(s).trim().toLowerCase()); return i>=0?i+1:null; };
     const money=s=>{ s=String(s||""); const d=(s.match(/\$/g)||[]).length; if(d>=1&&d<=5) return d; const n=parseInt(s,10); return (n>=1&&n<=5)?n:null; };
@@ -2523,12 +2523,12 @@
       const g=i=>(i>=0 && i<a.length)?String(a[i]||"").trim():"";
       const brand=g(col.brand), name=g(col.name);
       if(!brand && !name) continue;
-      const rating=parseInt(g(col.rating),10); const qty=parseInt(g(col.qty),10);
+      const rating=parseInt(g(col.rating),10);
       const fav=/^(y|yes|true|1|★|star)/i.test(g(col.favorite));
       items.push({ brand, name, shape:g(col.shape), size:g(col.size), length:g(col.length), origin:g(col.origin),
         wrapper:g(col.wrapper), binder:g(col.binder), filler:g(col.filler), flavors:g(col.flavors), liquor:g(col.liquor),
         rating:(rating>=1&&rating<=10)?rating:null, profile:prof(g(col.strength)), price:money(g(col.price)),
-        favorite:fav, quantity:(qty>0?qty:0), notes:g(col.notes) });
+        favorite:fav, notes:g(col.notes) });
     }
     if(!items.length){ toast("No cigars found in that file"); return; }
     if(!confirm(`Add ${items.length} cigar${items.length>1?"s":""} from this file to your log?`)) return;
@@ -2762,6 +2762,7 @@
   });
   $("#sortSelect").addEventListener("change",e=>{ sortMode=e.target.value; syncFavChip(); render(); });
   $("#listSearch").addEventListener("input",e=>{ searchTerm=e.target.value; render(); });
+  $("#strengthFilter").addEventListener("change",e=>{ strengthFilter=e.target.value; render(); });
   $("#favToggle").addEventListener("click",()=>setFav(!currentFav));
 
   $("#slotBand").addEventListener("click",e=>{ if(e.target.closest(".clear"))return; $("#fileBand").click(); });
