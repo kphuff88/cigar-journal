@@ -543,10 +543,6 @@
     </div>
     <div class="ib-detail" id="installBarDetail"></div>
   </div>
-  <div class="main-controls">
-    <select id="cigarJump" class="cigar-jump"><option value="">Jump to a cigar…</option></select>
-    <button id="favFilterBtn" class="fav-chip" title="Show favorites only" aria-label="Show favorites only"><svg class="smiley" viewBox="0 0 24 24" fill="url(#flameGrad)" stroke="#a8300f" stroke-width="0.5" stroke-linejoin="round"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z"/></svg></button>
-  </div>
   <div class="list-filters">
     <input id="listSearch" type="search" placeholder="Search brand or name…" autocomplete="off" aria-label="Search cigars">
     <select id="sortSelect" aria-label="Sort cigars">
@@ -559,6 +555,10 @@
       <option value="price">Price (low → high)</option>
       <option value="strength">Strength (mild → full)</option>
     </select>
+  </div>
+  <div class="main-controls">
+    <select id="cigarJump" class="cigar-jump"><option value="">Jump to a cigar…</option></select>
+    <button id="favFilterBtn" class="fav-chip" title="Show favorites only" aria-label="Show favorites only"><svg class="smiley" viewBox="0 0 24 24" fill="url(#flameGrad)" stroke="#a8300f" stroke-width="0.5" stroke-linejoin="round"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z"/></svg></button>
   </div>
   <div class="grid" id="list"></div>
 </main>
@@ -1259,7 +1259,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-116";
+  const APP_VERSION = "2026.11.29-117";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
