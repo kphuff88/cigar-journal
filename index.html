@@ -439,8 +439,9 @@
   .loc-btn:disabled{opacity:.6}
   .loc-status{font-size:13px;color:var(--faint);margin-bottom:14px;min-height:16px}
   .loc-status.ok{color:var(--green)}
-  .shop-card{display:flex;flex-direction:column;padding:14px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line-soft)}
-  .shop-card .sphoto{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:10px;background:var(--field);display:block}
+  .shop-card{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line-soft)}
+  .shop-card .sphoto{width:90px;height:90px;flex:0 0 auto;object-fit:cover;border-radius:12px;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--muted);overflow:hidden}
+  .shop-card .sbody{flex:1;min-width:0}
   .shop-photo-pick{position:relative;border:1.5px dashed var(--line-soft);border-radius:12px;overflow:hidden;background:var(--field);min-height:120px;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .shop-photo-pick img{width:100%;max-height:240px;object-fit:cover;display:none}
   .shop-photo-pick.has-photo img{display:block}
@@ -452,10 +453,10 @@
   .shop-card .sname{font-size:17px;font-weight:600}
   .shop-card .saddr{font-size:13.5px;color:var(--muted);margin-top:2px}
   .shop-card .shop-note{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45;white-space:pre-wrap}
-  .shop-card .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .shop-card .srow{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:10px;flex-wrap:wrap}
   .shop-card .sdist{font-size:12.5px;color:var(--accent-text);font-weight:700;white-space:nowrap}
-  .shop-card .sactions{display:flex;gap:16px}
-  .shop-card .sactions a,.shop-card .sactions button{font-size:13.5px;color:var(--accent-text);background:none;border:none;cursor:pointer;padding:0;font-weight:600;text-decoration:none}
+  .shop-card .sactions{display:flex;gap:14px;flex-wrap:wrap}
+  .shop-card .sactions a,.shop-card .sactions button{font-size:13.5px;color:var(--accent-text);background:none;border:none;cursor:pointer;padding:0;font-weight:600;text-decoration:none;white-space:nowrap}
 
   /* Splash / launch screen */
   #splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 60% at 50% 0%,var(--bg-top) 0%,var(--bg) 60%);transition:opacity .5s ease;opacity:1}
@@ -1215,7 +1216,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-108";
+  const APP_VERSION = "2026.11.29-109";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2204,18 +2205,23 @@
       const addr=[s.address,s.city].filter(Boolean).join(", ");
       const dist=(myLoc && s._dist!=null && s._dist!==Infinity)?`<span class="sdist">${s._dist<0.1?"you're here":s._dist.toFixed(1)+" mi away"}</span>`:"";
       const mine=s.created_by===session.user.id;
+      const sphoto = s.photo_path
+        ? `<img class="sphoto" src="${esc(shopPhotoURL(s.photo_path))}" alt="${esc(s.name)}" loading="lazy">`
+        : `<div class="sphoto">🏬</div>`;
       return `<div class="shop-card">
-        ${s.photo_path?`<img class="sphoto" src="${esc(shopPhotoURL(s.photo_path))}" alt="${esc(s.name)}" loading="lazy">`:""}
-        <div class="sname">${esc(s.name)}</div>
-        ${addr?`<div class="saddr">${esc(addr)}</div>`:""}
-        ${s.notes?`<div class="shop-note">${esc(s.notes)}</div>`:""}
-        <div class="srow">
-          <div class="sactions">
-            <a href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">Directions ›</a>
-            <button data-share="${esc(s.id)}">Share</button>
-            ${mine?`<button data-edit="${esc(s.id)}">Edit</button>`:""}
+        ${sphoto}
+        <div class="sbody">
+          <div class="sname">${esc(s.name)}</div>
+          ${addr?`<div class="saddr">${esc(addr)}</div>`:""}
+          ${s.notes?`<div class="shop-note">${esc(s.notes)}</div>`:""}
+          <div class="srow">
+            <div class="sactions">
+              <a href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">Directions ›</a>
+              <button data-share="${esc(s.id)}">Share</button>
+              ${mine?`<button data-edit="${esc(s.id)}">Edit</button>`:""}
+            </div>
+            ${dist}
           </div>
-          ${dist}
         </div>
       </div>`;
     }).join("");
