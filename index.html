@@ -1262,7 +1262,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-123";
+  const APP_VERSION = "2026.11.29-124";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1853,11 +1853,12 @@
       // Contribute objective specs to the shared reference DB (best-effort).
       if(brand && name){
         try{
+          // .then() so the (otherwise lazy) query actually fires; non-blocking.
           sb.from("cigar_refs").upsert({
             key: brand.toLowerCase()+"|"+name.toLowerCase(),
             brand, name, shape, size, length, origin, wrapper, binder, filler,
             strength: currentProfile||null, updated_at:new Date().toISOString()
-          }, {onConflict:"key"});
+          }, {onConflict:"key"}).then(()=>{}, ()=>{});
         }catch(_){}
       }
 
