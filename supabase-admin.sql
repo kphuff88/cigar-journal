@@ -62,6 +62,9 @@ select v.category, v.value, v.sort_order from (values
   ('filler','Mexican',9),('filler','Cuban',10),('filler','Colombian',11),('filler','Brazilian',12),
   ('filler','Pennsylvania',13)
 ) as v(category,value,sort_order)
-where not exists (select 1 from public.app_options);
+where not exists (
+  select 1 from public.app_options a
+  where a.category = v.category and a.value = v.value
+);
 
 -- Done. You should see "Success. No rows returned" (or a count on first run).
