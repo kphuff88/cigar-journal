@@ -631,7 +631,7 @@
     <div class="admin-nav">
       <button type="button" data-jump="secNotify">Notifications</button>
       <button type="button" data-jump="secLists">Lists</button>
-      <button type="button" data-jump="secPeople">People</button>
+      <button type="button" data-jump="secPeople">Users</button>
       <button type="button" data-jump="secShops">Shops</button>
     </div>
 
@@ -650,8 +650,9 @@
     </div>
 
     <div class="admin-sec" id="secPeople">
-      <h3>People <span class="sec-count" id="adminPeopleCount"></span></h3>
+      <h3>Users <span class="sec-count" id="adminPeopleCount"></span></h3>
       <p class="admin-hint">Give free access, or remove an account.</p>
+      <input id="adminUserSearch" class="admin-search" type="search" placeholder="Search users by email…" autocomplete="off" aria-label="Search users">
       <div id="adminUsers">Loading…</div>
     </div>
 
@@ -1259,7 +1260,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-121";
+  const APP_VERSION = "2026.11.29-122";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1340,7 +1341,7 @@
   const photoURLs = new Map();   // storage path -> objectURL
   let shops = [], myLoc = null, shopEditingId = null, shopLoc = null;
   let shopPhotoBlob = null, shopPhotoPath = "", shopPhotoCleared = false, shopPhotoPreviewUrl = "";
-  let shopAdminMode = false, adminShopsList = [];
+  let shopAdminMode = false, adminShopsList = [], adminUsersList = [];
   const SHOP_BUCKET = "shop-photos";
   function shopPhotoURL(path){ return path ? `${SUPABASE_URL}/storage/v1/object/public/${SHOP_BUCKET}/${path}` : ""; }
   const splashStart = Date.now();
@@ -2832,6 +2833,7 @@
   $("#adminClose").addEventListener("click",closeAdmin);
   $("#adminOverlay").addEventListener("click",onAdminClick);
   $("#adminShopSearch").addEventListener("input",renderAdminShops);
+  $("#adminUserSearch").addEventListener("input",renderAdminUsers);
   $("#subBtn").addEventListener("click",startCheckout);
   $("#trialBarGo").addEventListener("click",startCheckout);
   $("#payRetryBtn").addEventListener("click",()=>{ if(session) enterApp(session); });
@@ -2906,25 +2908,32 @@
     try{
       const d = await adminCall("users");
       const totals=d.totals||{}, users=d.users||[];
+      adminUsersList = users;
       { const pc=$("#adminPeopleCount"); if(pc) pc.textContent="("+(totals.users||0)+")"; }
       $("#adminStats").innerHTML =
         `<div class="stat"><b>${totals.users||0}</b><span>Users</span></div>`+
         `<div class="stat"><b>${totals.subscribers||0}</b><span>Subscribers</span></div>`+
         `<div class="stat"><b>${totals.comped||0}</b><span>Free</span></div>`+
         `<div class="stat"><b>${totals.cigars||0}</b><span>Cigars</span></div>`;
-      box.innerHTML = users.map(u=>{
-        const badge = u.comped ? `<span class="admin-badge on">Free</span>`
-          : (u.subscribed ? `<span class="admin-badge on">Subscribed</span>`
-          : `<span class="admin-badge warn">${esc(u.status)}</span>`);
-        return `<div class="admin-row"><div class="who">
-            <div class="em">${esc(u.email)}</div>
-            <div class="me">${badge}<span>${u.cigars} cigars</span><span>joined ${esc(u.joined)}</span></div>
-          </div><div class="acts">
-            <button class="gold" data-comp="${esc(u.user_id)}" data-on="${u.comped?"1":"0"}">${u.comped?"Remove free":"Make free"}</button>
-            <button class="danger" data-del="${esc(u.user_id)}" data-em="${esc(u.email)}">Delete</button>
-          </div></div>`;
-      }).join("") || `<div class="admin-empty">No users.</div>`;
+      renderAdminUsers();
     }catch(e){ box.innerHTML=`<div class="admin-empty">Couldn't load users: ${esc(e.message)}</div>`; $("#adminStats").textContent=""; }
+  }
+  function renderAdminUsers(){
+    const box=$("#adminUsers"); if(!box) return;
+    const q=(($("#adminUserSearch")||{}).value||"").trim().toLowerCase();
+    const list=q ? adminUsersList.filter(u=>(u.email||"").toLowerCase().includes(q)) : adminUsersList;
+    box.innerHTML = list.map(u=>{
+      const badge = u.comped ? `<span class="admin-badge on">Free</span>`
+        : (u.subscribed ? `<span class="admin-badge on">Subscribed</span>`
+        : `<span class="admin-badge warn">${esc(u.status)}</span>`);
+      return `<div class="admin-row"><div class="who">
+          <div class="em">${esc(u.email)}</div>
+          <div class="me">${badge}<span>${u.cigars} cigars</span><span>joined ${esc(u.joined)}</span></div>
+        </div><div class="acts">
+          <button class="gold" data-comp="${esc(u.user_id)}" data-on="${u.comped?"1":"0"}">${u.comped?"Remove free":"Make free"}</button>
+          <button class="danger" data-del="${esc(u.user_id)}" data-em="${esc(u.email)}">Delete</button>
+        </div></div>`;
+    }).join("") || `<div class="admin-empty">${adminUsersList.length?"No users match your search.":"No users."}</div>`;
   }
   async function loadAdminShops(){
     const box=$("#adminShops"); box.innerHTML="Loading…";
