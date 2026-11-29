@@ -1262,7 +1262,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-125";
+  const APP_VERSION = "2026.11.29-126";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2038,10 +2038,18 @@
     binder:["Connecticut Shade","Connecticut Broadleaf","Habano","Corojo","Criollo","Sumatra","San Andrés","Cameroon","Brazilian","Indonesian","Nicaraguan","Dominican","Honduran","PA Broadleaf"],
     filler:["Ligero","Viso","Seco","Volado","Medio Tiempo","Nicaragua","Dominican","Honduras","Mexican","Cuban","Colombian","Brazilian","Pennsylvania"],
   };
+  // Sort list options for display: numeric values (Band/Length) in number
+  // order, everything else alphabetically — regardless of when they were added.
+  function cmpOpt(a,b){
+    const an=/^\d+(\.\d+)?$/.test((""+a).trim()), bn=/^\d+(\.\d+)?$/.test((""+b).trim());
+    if(an && bn) return parseFloat(a)-parseFloat(b);
+    return (""+a).toLowerCase().localeCompare((""+b).toLowerCase());
+  }
   function applyOptions(o){
     o = o || {};
-    const optBtns = arr => (arr||[]).map(v=>`<button type="button" data-val="${esc(v)}">${esc(v)}</button>`).join("");
-    const checks  = arr => (arr||[]).map(v=>`<label class="check"><input type="checkbox" value="${esc(v)}">${esc(v)}</label>`).join("");
+    const srt = arr => (arr||[]).slice().sort(cmpOpt);
+    const optBtns = arr => srt(arr).map(v=>`<button type="button" data-val="${esc(v)}">${esc(v)}</button>`).join("");
+    const checks  = arr => srt(arr).map(v=>`<label class="check"><input type="checkbox" value="${esc(v)}">${esc(v)}</label>`).join("");
     if(o.shape && o.shape.length)    $("#shapeOpts").innerHTML   = optBtns(o.shape);
     if(o.size && o.size.length)      $("#sizeOpts").innerHTML     = optBtns(o.size);
     if(o.length && o.length.length)  $("#lengthOpts").innerHTML   = optBtns(o.length);
@@ -2978,7 +2986,7 @@
       const o=(d&&d.options)||{};
       const groups=[["shape","Shape"],["size","Band"],["length","Length"],["origin","Origin"],["wrapper","Wrapper"],["binder","Binder"],["filler","Filler"]];
       box.innerHTML = groups.map(([cat,label])=>{
-        const items=o[cat]||[];
+        const items=(o[cat]||[]).slice().sort((a,b)=>cmpOpt(a.value,b.value));
         const chips = items.map(it=>`<span class="chip">${esc(it.value)}<button data-rm="${esc(it.id)}" aria-label="Remove">×</button></span>`).join("") || `<span class="admin-empty">None yet</span>`;
         return `<div class="admin-optgroup"><div class="cap">${label}</div>
           <div class="chips">${chips}</div>
