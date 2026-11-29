@@ -683,12 +683,14 @@
     </div>
     <input type="file" id="fileBand" accept="image/*" capture="environment">
 
-    <button type="button" class="scan-btn" id="scanBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M12 3l1.6 3.9L17.5 8l-3.9 1.6L12 13l-1.6-3.4L6.5 8l3.9-1.1z"/><path d="M18 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Scan band to fill Brand &amp; Name</button>
+    <button type="button" class="scan-btn" id="scanBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M12 3l1.6 3.9L17.5 8l-3.9 1.6L12 13l-1.6-3.4L6.5 8l3.9-1.1z"/><path d="M18 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Scan band to auto-fill the details</button>
 
     <div class="row">
-      <div class="field"><label>Brand</label><input id="f_brand" placeholder="e.g. Padrón" autocomplete="off"></div>
-      <div class="field"><label>Name</label><input id="f_name" placeholder="e.g. 1964 Anniversary" autocomplete="off"></div>
+      <div class="field"><label>Brand</label><input id="f_brand" placeholder="e.g. Padrón" autocomplete="off" list="dlBrand"></div>
+      <div class="field"><label>Name</label><input id="f_name" placeholder="e.g. 1964 Anniversary" autocomplete="off" list="dlName"></div>
     </div>
+    <datalist id="dlBrand"></datalist>
+    <datalist id="dlName"></datalist>
 
     <div class="field">
       <label>Favorite</label>
@@ -1260,7 +1262,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-122";
+  const APP_VERSION = "2026.11.29-123";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1372,6 +1374,58 @@
     currentProfile=n;
     $("#profileStrip").innerHTML=profileStripHTML(n,true);
     $("#profileLabel").textContent = n?("· "+PROFILE_LABELS[n-1]):"";
+  }
+  // Map a strength word (or number) to the 1..7 profile scale.
+  function strengthToNum(v){
+    if(v==null || v==="") return 0;
+    if(typeof v==="number") return (v>=1&&v<=7)?v:0;
+    const s=String(v).trim().toLowerCase();
+    const i=PROFILE_LABELS.findIndex(l=>l.toLowerCase()===s); if(i>=0) return i+1;
+    const has=w=>s.includes(w);
+    if(has("mild")&&has("med")) return 3;   // mild-medium
+    if(has("med")&&has("full")) return 5;   // medium-full
+    if(has("very")&&has("full")) return 7;
+    if(has("very")&&has("mild")) return 1;
+    if(has("mild")) return 2;
+    if(has("full")) return 6;
+    if(has("med")) return 4;
+    return 0;
+  }
+  // Fill the editor's spec fields (not brand/name) from a spec object. By
+  // default only fills blanks so it never clobbers what the user typed.
+  function applySpecs(s, opts){
+    opts=opts||{}; const onlyEmpty=opts.onlyEmpty!==false; let n=0;
+    const setT=(sel,val)=>{ const el=$(sel); if(!el||!val) return; if(onlyEmpty && el.value.trim()) return; el.value=String(val).trim(); n++; };
+    setT("#f_shape",s.shape); setT("#f_size",s.size); setT("#f_length",s.length);
+    setT("#f_origin",s.origin); setT("#f_wrapper",s.wrapper); setT("#f_binder",s.binder);
+    if(s.filler){
+      const anyChecked=[...document.querySelectorAll("#fillerGrid input:checked")].length>0;
+      if(!(onlyEmpty && anyChecked)){
+        const ALIAS={"mexico":"mexican","dominican republic":"dominican","dominican rep":"dominican","dominican rep.":"dominican"};
+        const want=String(s.filler).split(",").map(x=>{ const t=x.trim().toLowerCase(); return ALIAS[t]||t; }).filter(Boolean);
+        let hit=false;
+        document.querySelectorAll("#fillerGrid input").forEach(cb=>{
+          const cl=cb.value.toLowerCase();
+          if(want.some(w=> w===cl || (w.length>3 && w.includes(cl)) || (cl.length>3 && cl.includes(w)))){ cb.checked=true; hit=true; }
+        });
+        if(hit) n++;
+      }
+    }
+    const str=strengthToNum(s.strength);
+    if(str && !(onlyEmpty && currentProfile)){ setProfile(str); n++; }
+    if(opts.toast && n) toast(opts.toast);
+    return n;
+  }
+  // Look up the shared reference DB for the current brand+name and pre-fill blanks.
+  async function lookupCigarRef(){
+    if(!sb) return;
+    const brand=$("#f_brand").value.trim(), name=$("#f_name").value.trim();
+    if(!brand || !name) return;
+    const key=brand.toLowerCase()+"|"+name.toLowerCase();
+    try{
+      const { data } = await sb.from("cigar_refs").select("*").eq("key",key).maybeSingle();
+      if(data) applySpecs(data,{onlyEmpty:true, toast:"Pre-filled known specs ✓ — double-check"});
+    }catch(_){}
   }
   function miniProfileHTML(sel){
     sel=+sel||0; let h="";
@@ -1795,6 +1849,18 @@
       if(band_path && photoURLs.has(band_path)){ URL.revokeObjectURL(photoURLs.get(band_path)); photoURLs.delete(band_path); }
       const i=cigars.findIndex(c=>c.id===id);
       if(i>-1) cigars[i]=Object.assign(cigars[i],row); else cigars.unshift(row);
+
+      // Contribute objective specs to the shared reference DB (best-effort).
+      if(brand && name){
+        try{
+          sb.from("cigar_refs").upsert({
+            key: brand.toLowerCase()+"|"+name.toLowerCase(),
+            brand, name, shape, size, length, origin, wrapper, binder, filler,
+            strength: currentProfile||null, updated_at:new Date().toISOString()
+          }, {onConflict:"key"});
+        }catch(_){}
+      }
+
       render(); forceCloseEditor(); toast("Saved ✓");
     }catch(err){
       toast((err&&err.message)||"Couldn't save");
@@ -1870,9 +1936,17 @@
   }
 
   /* ---------------- Editor ---------------- */
+  function populateCigarDatalists(){
+    const brands=[...new Set(cigars.map(c=>(c.brand||"").trim()).filter(Boolean))].sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+    const names=[...new Set(cigars.map(c=>(c.name||"").trim()).filter(Boolean))].sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+    const db=$("#dlBrand"), dn=$("#dlName");
+    if(db) db.innerHTML=brands.map(b=>`<option value="${esc(b)}">`).join("");
+    if(dn) dn.innerHTML=names.map(n=>`<option value="${esc(n)}">`).join("");
+  }
   function openEditor(id){
     editingId=id||null;
     const c=id?cigars.find(x=>x.id===id):null;
+    populateCigarDatalists();
     $("#editTitle").textContent=c?"Edit Cigar":"Add Cigar";
     $("#deleteBtn").style.display=c?"block":"none";
     photoBand  = c&&c.band_path  ? {path:c.band_path}  : null;
@@ -2086,9 +2160,9 @@
       if(error) throw error;
       if(!data || data.error) throw new Error((data&&data.error)||"no data");
       let n=0;
-      const fill=(sel,val)=>{ const el=$(sel); if(el && val && !el.value.trim()){ el.value=val; n++; } };
-      fill("#f_brand",data.brand); fill("#f_name",data.name); fill("#f_size",data.size);
-      fill("#f_origin",data.origin); fill("#f_wrapper",data.wrapper);
+      const fill=(sel,val)=>{ const el=$(sel); if(el && val && !el.value.trim()){ el.value=String(val).trim(); n++; } };
+      fill("#f_brand",data.brand); fill("#f_name",data.name);
+      n += applySpecs(data,{onlyEmpty:true});
       toast(n ? "Filled from the band ✓ — double-check it" : "Couldn't read this band — type it in");
     }catch(e){
       toast("Scan unavailable. Check your connection or set up is incomplete");
@@ -2753,6 +2827,8 @@
   applyOptions(DEFAULT_OPTIONS);   // start combos with the current built-in lists; the DB (loadOptions) overrides if present
   initCombos();
   $("#scanBtn").addEventListener("click",scanBand);
+  $("#f_brand").addEventListener("change",lookupCigarRef);
+  $("#f_name").addEventListener("change",lookupCigarRef);
   $("#saveBtn").addEventListener("click",saveCigar);
   $("#deleteBtn").addEventListener("click",deleteCigar);
   $("#detailHome").addEventListener("click",closeDetail);

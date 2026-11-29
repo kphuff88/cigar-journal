@@ -20,14 +20,26 @@ const CORS = {
 // Google's current free-tier model that can read images.
 const MODEL = "gemini-3.5-flash-lite";
 
-const PROMPT = `You are reading the band (paper label) on a cigar from a photo. Identify the cigar.
-Return ONLY a JSON object with these string fields (use "" when something is not clearly shown — do not guess):
-{"brand":"","name":"","size":"","origin":"","wrapper":""}
+const PROMPT = `You are identifying a cigar from a photo of its band (paper label).
+Step 1 — read the band to identify the brand and the line/blend name.
+Step 2 — using what is printed PLUS your knowledge of that specific cigar line, give its typical specifications.
+
+Return ONLY a JSON object with these string fields:
+{"brand":"","name":"","shape":"","size":"","length":"","origin":"","wrapper":"","binder":"","filler":"","strength":""}
 - brand: the cigar maker or brand (e.g. "Padrón", "Arturo Fuente", "Mark Twain").
 - name: the specific line or blend name (e.g. "1964 Anniversary", "Hemingway", "Riverboat").
-- size: vitola or dimensions if printed (e.g. "Toro 6x50"), else "".
-- origin: country of origin if shown, else "".
-- wrapper: wrapper type or shade if shown (e.g. "Maduro", "Connecticut"), else "".
+- shape: shape/vitola name if known (e.g. "Toro", "Robusto", "Churchill"), else "".
+- size: ring gauge number only if known (e.g. "50"), else "".
+- length: length in inches only if known (e.g. "6"), else "".
+- origin: country of origin (e.g. "Nicaragua", "Dominican Republic").
+- wrapper: wrapper leaf or shade (e.g. "Maduro", "Connecticut", "Habano").
+- binder: binder leaf origin/type.
+- filler: filler leaf origin(s), comma-separated.
+- strength: exactly one of "Very mild","Mild","Mild-Medium","Medium","Medium-Full","Full","Very full".
+
+Rules:
+- If you clearly recognize the cigar, fill the specs from your knowledge even when they are not printed on the band.
+- If you cannot identify the cigar at all, return empty strings for every field. Do NOT invent specs for a cigar you do not recognize.
 Output the JSON object only, with no extra words.`;
 
 Deno.serve(async (req) => {
@@ -80,9 +92,14 @@ Deno.serve(async (req) => {
     return json({
       brand: str(parsed.brand),
       name: str(parsed.name),
+      shape: str(parsed.shape),
       size: str(parsed.size),
+      length: str(parsed.length),
       origin: str(parsed.origin),
       wrapper: str(parsed.wrapper),
+      binder: str(parsed.binder),
+      filler: str(parsed.filler),
+      strength: str(parsed.strength),
     });
   } catch (e) {
     return json({ error: "Something went wrong reading the band.", detail: String(e).slice(0, 300) }, 500);
