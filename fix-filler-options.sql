@@ -1,11 +1,22 @@
--- Backfill the Filler dropdown list into the admin-managed options.
+-- Fix the Filler dropdown list in the admin-managed options.
 --
--- The original seed only ran when app_options was completely empty, so when
--- the Filler category was added later it never got inserted. This adds the
--- 13 default fillers, but only if no filler rows exist yet (safe to re-run).
+-- Two problems on the live table:
+--   1. Its category check constraint was created before "filler" existed,
+--      so it only allowed origin/wrapper/binder (any filler insert fails
+--      with "violates check constraint app_options_category_check").
+--   2. The original seed only ran when the table was empty, so filler was
+--      never inserted.
 --
--- Run once in Supabase -> SQL Editor.
+-- This migrates the constraint, then backfills the 13 default fillers.
+-- Safe to re-run. Run once in Supabase -> SQL Editor.
 
+-- 1) Allow the 'filler' category.
+alter table public.app_options drop constraint if exists app_options_category_check;
+alter table public.app_options
+  add constraint app_options_category_check
+  check (category in ('origin','wrapper','binder','filler'));
+
+-- 2) Backfill the default fillers (only if none exist yet).
 insert into public.app_options (category, value, sort_order)
 select v.category, v.value, v.sort_order from (values
   ('filler','Ligero',1),('filler','Viso',2),('filler','Seco',3),('filler','Volado',4),

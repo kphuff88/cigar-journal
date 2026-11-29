@@ -14,6 +14,13 @@ create table if not exists public.app_options (
 );
 create index if not exists app_options_cat_idx on public.app_options(category, sort_order);
 
+-- Keep the allowed categories current even on an existing table
+-- (create table if not exists won't update a pre-existing constraint).
+alter table public.app_options drop constraint if exists app_options_category_check;
+alter table public.app_options
+  add constraint app_options_category_check
+  check (category in ('origin','wrapper','binder','filler'));
+
 alter table public.app_options enable row level security;
 drop policy if exists "app_options_read" on public.app_options;
 create policy "app_options_read" on public.app_options
