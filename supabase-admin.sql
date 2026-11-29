@@ -7,7 +7,7 @@
 -- 1. Dropdown option lists (shared; the Admin screen edits these)
 create table if not exists public.app_options (
   id         uuid primary key default gen_random_uuid(),
-  category   text not null check (category in ('origin','wrapper','binder','filler')),
+  category   text not null check (category in ('shape','size','length','origin','wrapper','binder','filler')),
   value      text not null,
   sort_order int2 default 0,
   created_at timestamptz default now()
@@ -19,7 +19,7 @@ create index if not exists app_options_cat_idx on public.app_options(category, s
 alter table public.app_options drop constraint if exists app_options_category_check;
 alter table public.app_options
   add constraint app_options_category_check
-  check (category in ('origin','wrapper','binder','filler'));
+  check (category in ('shape','size','length','origin','wrapper','binder','filler'));
 
 alter table public.app_options enable row level security;
 drop policy if exists "app_options_read" on public.app_options;
@@ -52,6 +52,14 @@ grant select, insert, update, delete on table public.cigars to service_role;
 -- 3. Seed the dropdown lists with the current defaults (only if empty)
 insert into public.app_options (category, value, sort_order)
 select v.category, v.value, v.sort_order from (values
+  ('shape','Petit Corona',1),('shape','Corona',2),('shape','Robusto',3),('shape','Toro',4),
+  ('shape','Churchill',5),('shape','Double Corona',6),('shape','Lonsdale',7),('shape','Lancero',8),
+  ('shape','Panatela',9),('shape','Gordo',10),('shape','Torpedo',11),('shape','Belicoso',12),
+  ('shape','Perfecto',13),('shape','Figurado',14),('shape','Rothschild',15),
+  ('size','38',1),('size','40',2),('size','42',3),('size','44',4),('size','46',5),('size','48',6),
+  ('size','50',7),('size','52',8),('size','54',9),('size','56',10),('size','58',11),('size','60',12),
+  ('length','4',1),('length','4.5',2),('length','5',3),('length','5.5',4),('length','6',5),
+  ('length','6.5',6),('length','7',7),('length','7.5',8),('length','8',9),
   ('origin','Brazil',1),('origin','Cameroon',2),('origin','Colombia',3),('origin','Costa Rica',4),
   ('origin','Cuba',5),('origin','Dominican',6),('origin','Ecuador',7),('origin','Honduras',8),
   ('origin','Indonesia',9),('origin','Mexico',10),('origin','Nicaragua',11),('origin','Panama',12),

@@ -1262,7 +1262,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-124";
+  const APP_VERSION = "2026.11.29-125";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2030,6 +2030,9 @@
 
   /* ---- Dropdown option lists (defaults; admin can edit these in the DB) ---- */
   const DEFAULT_OPTIONS = {
+    shape:["Petit Corona","Corona","Robusto","Toro","Churchill","Double Corona","Lonsdale","Lancero","Panatela","Gordo","Torpedo","Belicoso","Perfecto","Figurado","Rothschild"],
+    size:["38","40","42","44","46","48","50","52","54","56","58","60"],
+    length:["4","4.5","5","5.5","6","6.5","7","7.5","8"],
     origin:["Brazil","Cameroon","Colombia","Costa Rica","Cuba","Dominican","Ecuador","Honduras","Indonesia","Mexico","Nicaragua","Panama","Peru","US"],
     wrapper:["Connecticut Shade","Connecticut Broadleaf","Habano","Corojo","Criollo","Sumatra","San Andrés","Cameroon","Brazilian","Nicaraguan","Ecuadorian","Maduro","Oscuro","Candela","PA Broadleaf"],
     binder:["Connecticut Shade","Connecticut Broadleaf","Habano","Corojo","Criollo","Sumatra","San Andrés","Cameroon","Brazilian","Indonesian","Nicaraguan","Dominican","Honduran","PA Broadleaf"],
@@ -2039,6 +2042,9 @@
     o = o || {};
     const optBtns = arr => (arr||[]).map(v=>`<button type="button" data-val="${esc(v)}">${esc(v)}</button>`).join("");
     const checks  = arr => (arr||[]).map(v=>`<label class="check"><input type="checkbox" value="${esc(v)}">${esc(v)}</label>`).join("");
+    if(o.shape && o.shape.length)    $("#shapeOpts").innerHTML   = optBtns(o.shape);
+    if(o.size && o.size.length)      $("#sizeOpts").innerHTML     = optBtns(o.size);
+    if(o.length && o.length.length)  $("#lengthOpts").innerHTML   = optBtns(o.length);
     if(o.origin && o.origin.length)  $("#originOpts").innerHTML  = optBtns(o.origin);
     if(o.wrapper && o.wrapper.length) $("#wrapperOpts").innerHTML = optBtns(o.wrapper);
     if(o.binder && o.binder.length)  $("#binderOpts").innerHTML  = optBtns(o.binder);
@@ -2048,7 +2054,7 @@
     try{
       const { data, error } = await sb.from("app_options").select("category,value,sort_order").order("sort_order");
       if(error || !data || !data.length) return;
-      const o={origin:[],wrapper:[],binder:[],filler:[]};
+      const o={shape:[],size:[],length:[],origin:[],wrapper:[],binder:[],filler:[]};
       data.forEach(r=>{ if(o[r.category]) o[r.category].push(r.value); });
       applyOptions(o);
     }catch(e){}
@@ -2970,7 +2976,7 @@
     try{
       const d = await adminCall("options-get");
       const o=(d&&d.options)||{};
-      const groups=[["origin","Origin"],["wrapper","Wrapper"],["binder","Binder"],["filler","Filler"]];
+      const groups=[["shape","Shape"],["size","Band"],["length","Length"],["origin","Origin"],["wrapper","Wrapper"],["binder","Binder"],["filler","Filler"]];
       box.innerHTML = groups.map(([cat,label])=>{
         const items=o[cat]||[];
         const chips = items.map(it=>`<span class="chip">${esc(it.value)}<button data-rm="${esc(it.id)}" aria-label="Remove">×</button></span>`).join("") || `<span class="admin-empty">None yet</span>`;
