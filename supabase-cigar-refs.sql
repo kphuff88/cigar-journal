@@ -27,6 +27,11 @@ create table if not exists public.cigar_refs (
   updated_at timestamptz default now()
 );
 
+-- Table-level privileges. A table made with raw SQL does NOT get these
+-- automatically (unlike one made in the Table Editor), so grant them
+-- explicitly or the policies below can never take effect.
+grant select, insert, update on public.cigar_refs to authenticated;
+
 alter table public.cigar_refs enable row level security;
 
 -- Anyone signed in may read the shared specs.
