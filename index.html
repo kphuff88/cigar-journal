@@ -1209,7 +1209,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-104";
+  const APP_VERSION = "2026.11.29-105";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1287,6 +1287,7 @@
   const photoURLs = new Map();   // storage path -> objectURL
   let shops = [], myLoc = null, shopEditingId = null, shopLoc = null;
   let shopPhotoBlob = null, shopPhotoPath = "", shopPhotoCleared = false, shopPhotoPreviewUrl = "";
+  let shopAdminMode = false, adminShopsList = [];
   const SHOP_BUCKET = "shop-photos";
   function shopPhotoURL(path){ return path ? `${SUPABASE_URL}/storage/v1/object/public/${SHOP_BUCKET}/${path}` : ""; }
   const splashStart = Date.now();
@@ -2239,11 +2240,14 @@
     finally{ btn.textContent=prev; btn.disabled=false; }
   }
   function setLocStatus(msg,ok){ const el=$("#s_locStatus"); el.textContent=msg; el.classList.toggle("ok",!!ok); }
-  function openShopForm(id){
+  function openShopForm(id, adminObj){
+    shopAdminMode = !!adminObj;
     shopEditingId=id||null;
-    const s=id?shops.find(x=>x.id===id):null;
-    $("#shopFormTitle").textContent=s?"Edit Shop":"Add Shop";
-    $("#shopDelete").style.display=s?"block":"none";
+    const s = adminObj || (id?shops.find(x=>x.id===id):null);
+    $("#shopFormTitle").textContent = s ? (shopAdminMode?"Edit Shop (admin)":"Edit Shop") : "Add Shop";
+    // In admin mode, deleting is done from the admin list (the form's Delete uses the
+    // normal per-owner rule and would fail on someone else's shop), so hide it here.
+    $("#shopDelete").style.display=(s && !shopAdminMode)?"block":"none";
     $("#s_name").value=s?s.name||"":"";
     $("#s_address").value=s?s.address||"":"";
     $("#s_city").value=s?s.city||"":"";
@@ -2279,7 +2283,7 @@
     $("#s_photoInput").value="";
     setShopPhotoPreview("");
   }
-  function closeShopForm(){ $("#shopFormOverlay").classList.remove("open"); shopEditingId=null; }
+  function closeShopForm(){ $("#shopFormOverlay").classList.remove("open"); shopEditingId=null; shopAdminMode=false; }
   async function useCurrentLoc(){
     const btn=$("#s_locBtn"), prev=btn.textContent; btn.textContent="Getting location…"; btn.disabled=true;
     try{ shopLoc=await getLocation(); setLocStatus("Location captured ✓",true); }
@@ -2338,6 +2342,12 @@
       } else if(shopPhotoCleared){
         if(shopPhotoPath){ try{ await sb.storage.from(SHOP_BUCKET).remove([shopPhotoPath]); }catch(e){} }
         photo_path="";
+      }
+      // Admin editing any shop goes through the admin function (bypasses the per-owner rule)
+      if(shopAdminMode){
+        await adminCall("shop-update", { id:shopEditingId, name, address, city, notes, lat:loc?loc.lat:null, lng:loc?loc.lng:null, photo_path });
+        closeShopForm(); await loadAdminShops(); toast("Shop saved ✓");
+        return;
       }
       const row={ name, address, city, notes, lat:loc?loc.lat:null, lng:loc?loc.lng:null, created_by:session.user.id, photo_path };
       let saveErr=null;
@@ -2799,10 +2809,11 @@
     try{
       const d = await adminCall("shops-list");
       const shops=d.shops||[];
+      adminShopsList = shops;
       box.innerHTML = shops.map(s=>`<div class="admin-row"><div class="who">
           <div class="em">${esc(s.name||"(unnamed)")}</div>
           <div class="me"><span>${esc([s.address,s.city].filter(Boolean).join(", "))||"—"}</span></div>
-        </div><div class="acts"><button class="danger" data-delshop="${esc(s.id)}">Delete</button></div></div>`).join("") || `<div class="admin-empty">No shops yet.</div>`;
+        </div><div class="acts"><button data-editshop="${esc(s.id)}">Edit</button><button class="danger" data-delshop="${esc(s.id)}">Delete</button></div></div>`).join("") || `<div class="admin-empty">No shops yet.</div>`;
     }catch(e){ box.innerHTML=`<div class="admin-empty">Couldn't load shops: ${esc(e.message)}</div>`; }
   }
   async function onAdminClick(e){
@@ -2816,6 +2827,8 @@
     if(comp){ const on=t.getAttribute("data-on")==="1"; t.disabled=true; try{ await adminCall("comp",{user_id:comp,comped:!on}); await loadAdminUsers(); }catch(err){ toast(err.message); t.disabled=false; } return; }
     const del=t.getAttribute("data-del");
     if(del){ const em=t.getAttribute("data-em")||"this account"; if(!confirm("Delete "+em+" ?\n\nThis permanently removes the account and all of its cigars. This cannot be undone.")) return; t.disabled=true; try{ await adminCall("delete-user",{user_id:del}); toast("Account deleted"); await loadAdminUsers(); }catch(err){ toast(err.message); t.disabled=false; } return; }
+    const es=t.getAttribute("data-editshop");
+    if(es){ const shop=adminShopsList.find(x=>x.id===es); if(shop) openShopForm(es, shop); return; }
     const ds=t.getAttribute("data-delshop");
     if(ds){ if(!confirm("Delete this shop from the shared directory?")) return; t.disabled=true; try{ await adminCall("shop-delete",{id:ds}); toast("Shop deleted"); await loadAdminShops(); }catch(err){ toast(err.message); t.disabled=false; } return; }
   }

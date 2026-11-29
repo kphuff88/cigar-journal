@@ -50,6 +50,7 @@ Deno.serve(async (req) => {
       case "options-add":    return json(await addOption(body.category, body.value));
       case "options-remove": return json(await removeOption(body.id));
       case "shops-list":     return json(await listShops());
+      case "shop-update":    return json(await updateShop(body.id, body));
       case "shop-delete":    return json(await deleteShop(body.id));
       default:               return json({ error: "Unknown action." }, 400);
     }
@@ -194,9 +195,30 @@ async function removeOption(id: string) {
 
 /* ---------- shops ---------- */
 async function listShops() {
-  const r = await rest("shops?select=id,name,address,city,notes&order=created_at.desc");
+  // Try with photo_path (added by supabase-shop-photos.sql); fall back if that column isn't there yet.
+  let r = await rest("shops?select=id,name,address,city,notes,lat,lng,photo_path&order=created_at.desc");
+  if (!r.ok) r = await rest("shops?select=id,name,address,city,notes,lat,lng&order=created_at.desc");
   if (!r.ok) return { shops: [], error: `Shops read failed (HTTP ${r.status}): ${detail(r.data)}` };
   return { shops: Array.isArray(r.data) ? r.data : [] };
+}
+async function updateShop(id: string, fields: Record<string, unknown>) {
+  if (!id) return { error: "Missing id." };
+  const allowed = ["name", "address", "city", "notes", "lat", "lng", "photo_path"];
+  const patch: Record<string, unknown> = {};
+  for (const k of allowed) if (k in fields) patch[k] = fields[k];
+  if (!Object.keys(patch).length) return { error: "Nothing to update." };
+  let r = await rest("shops?id=eq." + encodeURIComponent(id), {
+    method: "PATCH", headers: { "Prefer": "return=minimal" }, body: JSON.stringify(patch),
+  });
+  // If photo_path column isn't set up yet, retry without it so the rest still saves.
+  if (!r.ok && "photo_path" in patch) {
+    delete patch.photo_path;
+    r = await rest("shops?id=eq." + encodeURIComponent(id), {
+      method: "PATCH", headers: { "Prefer": "return=minimal" }, body: JSON.stringify(patch),
+    });
+  }
+  if (!r.ok) return { error: `Couldn't update that shop (HTTP ${r.status}): ${detail(r.data)}` };
+  return { ok: true };
 }
 async function deleteShop(id: string) {
   if (!id) return { error: "Missing id." };
