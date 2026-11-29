@@ -272,7 +272,7 @@
   .wish-empty{text-align:center;color:var(--faint);font-size:14px;padding:18px 10px}
 
   .photo-row{display:flex;gap:12px;margin-bottom:18px}
-  .photo-slot{flex:1;aspect-ratio:1/1;border-radius:var(--radius);background:var(--thumb);border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--faint);cursor:pointer;overflow:hidden;position:relative}
+  .photo-slot{flex:0 0 auto;width:180px;max-width:100%;aspect-ratio:1/1;border-radius:var(--radius);background:var(--thumb);border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--faint);cursor:pointer;overflow:hidden;position:relative}
   .photo-slot img{width:100%;height:100%;object-fit:cover}
   .photo-slot .ph-icon{font-size:30px;margin-bottom:6px}
   .photo-slot .ph-label{font-size:12.5px;font-weight:600;text-align:center;padding:0 8px}
@@ -334,7 +334,7 @@
   .delete-btn{width:100%;padding:16px;border:none;border-radius:13px;font-size:16px;font-weight:700;background:var(--danger);color:#fff;cursor:pointer;margin-top:14px}
 
   .detail-photos{display:flex;gap:12px;margin-bottom:18px}
-  .detail-photos figure{flex:1;margin:0}
+  .detail-photos figure{flex:0 0 auto;width:200px;max-width:100%;margin:0}
   .detail-photos .frame{width:100%;aspect-ratio:1/1;border-radius:var(--radius);background:var(--thumb);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#5a4028;font-size:30px}
   .detail-photos img{width:100%;height:100%;object-fit:cover;display:block}
   .detail-photos figcaption{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px;text-align:center;margin-top:6px;font-weight:600}
@@ -652,14 +652,8 @@
         <div class="ph-icon">📷</div>
         <div class="ph-label">Photograph the band</div>
       </div>
-      <div class="photo-slot" id="slotCigar">
-        <span class="tag">Cigar</span>
-        <div class="ph-icon">📷</div>
-        <div class="ph-label">Photograph the cigar</div>
-      </div>
     </div>
     <input type="file" id="fileBand" accept="image/*" capture="environment">
-    <input type="file" id="fileCigar" accept="image/*" capture="environment">
 
     <button type="button" class="scan-btn" id="scanBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M12 3l1.6 3.9L17.5 8l-3.9 1.6L12 13l-1.6-3.4L6.5 8l3.9-1.1z"/><path d="M18 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Scan band to fill Brand &amp; Name</button>
 
@@ -1237,7 +1231,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-112";
+  const APP_VERSION = "2026.11.29-113";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1287,7 +1281,7 @@
   let wishlist = [];
   let editingId = null;
   let editorBaseline = "";   // snapshot of the form when the editor opened, to detect unsaved changes
-  let photoBand = null, photoCigar = null;   // {blob} new uploads, or {path} existing, or null
+  let photoBand = null;   // {blob} new upload, or {path} existing, or null
   let currentRating = 0, currentProfile = 0, currentPrice = 0, currentQty = 0, currentFav = false;
   let sortMode = 'newest';   // sortSelect value; 'favorites' also filters to favorites
   let searchTerm = '';
@@ -1733,7 +1727,7 @@
     const size=$("#f_size").value.trim(), length=$("#f_length").value.trim();
     const shape=$("#f_shape").value.trim();
     const liquor=$("#f_liquor").value.trim();
-    if(!brand && !name && !notes && !photoBand && !photoCigar){ toast("Add a photo or some details first"); return; }
+    if(!brand && !name && !notes && !photoBand){ toast("Add a photo or some details first"); return; }
     const btn=$("#saveBtn"); btn.disabled=true; btn.textContent="Saving…";
     try{
       const uid=session.user.id;
@@ -1751,12 +1745,6 @@
         const { error } = await sb.storage.from(BUCKET).upload(band_path, photoBand.blob, {upsert:true, contentType:"image/jpeg"});
         if(error) throw error;
       }else if(photoBand===null){ band_path=null; }
-
-      if(photoCigar && photoCigar.blob){
-        cigar_path = `${uid}/${id}-cigar.jpg`;
-        const { error } = await sb.storage.from(BUCKET).upload(cigar_path, photoCigar.blob, {upsert:true, contentType:"image/jpeg"});
-        if(error) throw error;
-      }else if(photoCigar===null){ cigar_path=null; }
 
       const row = { id, user_id:uid, brand, name, rating:currentRating, profile:currentProfile, price:currentPrice, favorite:currentFav, quantity, size, length, shape, origin, wrapper, binder, filler, flavors, liquor, purchase_date, notes, band_path, cigar_path, updated_at:new Date().toISOString() };
       if(!existing) row.created_at = new Date().toISOString();
@@ -1826,7 +1814,7 @@
       return;
     }
     list.innerHTML=items.map(c=>{
-      const p=c.band_path||c.cigar_path;
+      const p=c.band_path;
       const thumb=p?`<div class="thumb" data-photo="${esc(p)}"></div>`:`<div class="thumb">🚬</div>`;
       const bits=[];
       if(c.profile) bits.push(`<span class="mini-profile">${miniProfileHTML(c.profile)}</span>`);
@@ -1853,14 +1841,12 @@
     $("#editTitle").textContent=c?"Edit Cigar":"Add Cigar";
     $("#deleteBtn").style.display=c?"block":"none";
     photoBand  = c&&c.band_path  ? {path:c.band_path}  : null;
-    photoCigar = c&&c.cigar_path ? {path:c.cigar_path} : null;
     currentRating=c?(c.rating||0):0;
     currentProfile=c?(c.profile||0):0;
     currentPrice=c?(c.price||0):0;
     currentFav=c?!!c.favorite:false;
     currentQty=c?(c.quantity||0):0;
     paintSlot("slotBand","Band",photoBand,"band");
-    paintSlot("slotCigar","Cigar",photoCigar,"cigar");
     setStars(currentRating);
     setProfile(currentProfile);
     setDollars(currentPrice);
@@ -1892,7 +1878,7 @@
       $("#f_brand").value, $("#f_name").value, $("#f_shape").value, $("#f_size").value, $("#f_length").value,
       $("#f_origin").value, $("#f_wrapper").value, $("#f_binder").value, fillers, flavors, $("#f_liquor").value, $("#f_notes").value,
       currentRating, currentProfile, currentPrice, currentFav?1:0,
-      ph(photoBand), ph(photoCigar)
+      ph(photoBand)
     ]);
   }
   function editorDirty(){
@@ -1966,7 +1952,7 @@
     else if(photo && photo.path) src=await photoURL(photo.path);
     if(src){
       slot.innerHTML=`<span class="tag">${label}</span><button class="clear" aria-label="Remove">✕</button><img src="${src}" alt="${label} photo">`;
-      slot.querySelector(".clear").addEventListener("click",e=>{ e.stopPropagation(); if(which==="band")photoBand=null; else photoCigar=null; paintSlot(slotId,label,null,which); });
+      slot.querySelector(".clear").addEventListener("click",e=>{ e.stopPropagation(); photoBand=null; paintSlot(slotId,label,null,which); });
     }else{
       slot.innerHTML=`<span class="tag">${label}</span><div class="ph-icon">📷</div><div class="ph-label">Photograph the ${which}</div>`;
     }
@@ -2043,8 +2029,7 @@
     const btn=$("#cropDone"); btn.disabled=true; btn.textContent="Working…";
     try{
       const blob=await renderSquare(crop.img,sx,sy,sSize);
-      if(crop.which==="band"){ photoBand={blob}; paintSlot("slotBand","Band",photoBand,"band"); }
-      else { photoCigar={blob}; paintSlot("slotCigar","Cigar",photoCigar,"cigar"); }
+      photoBand={blob}; paintSlot("slotBand","Band",photoBand,"band");
       closeCropper(); toast("Photo added");
     }catch(e){ toast("Couldn't process photo"); }
     finally{ btn.disabled=false; btn.textContent="Use photo"; }
@@ -2095,7 +2080,7 @@
     const frame=(path,label)=>`<figure><div class="frame">${path?`<img data-photo="${esc(path)}" alt="${label}">`:"🚬"}</div><figcaption>${label}</figcaption></figure>`;
     const d=c.created_at?new Date(c.created_at):null;
     $("#detailBody").innerHTML=`
-      <div class="detail-photos">${frame(c.band_path,"Band")}${frame(c.cigar_path,"Cigar")}</div>
+      <div class="detail-photos">${frame(c.band_path,"Band")}</div>
       <div class="detail-brand">${esc(c.brand)||""}</div>
       <div class="detail-name">${esc(c.name)||"Unnamed cigar"}${c.favorite?' <span style="font-size:22px;color:var(--accent-text)">'+FLAME+'</span>':''}</div>
       <div class="detail-stars">${c.rating?stars(c.rating):'<span style="font-size:14px;color:var(--faint);letter-spacing:0">Not rated</span>'}</div>
@@ -2144,7 +2129,7 @@
     const { title, text } = cigarSummary(c);
     let files=[];
     try{
-      const path=c.band_path||c.cigar_path;
+      const path=c.band_path;
       if(path){
         const { data } = await sb.storage.from(BUCKET).download(path);
         if(data){
@@ -2749,9 +2734,7 @@
   $("#favToggle").addEventListener("click",()=>setFav(!currentFav));
 
   $("#slotBand").addEventListener("click",e=>{ if(e.target.closest(".clear"))return; $("#fileBand").click(); });
-  $("#slotCigar").addEventListener("click",e=>{ if(e.target.closest(".clear"))return; $("#fileCigar").click(); });
   $("#fileBand").addEventListener("change",e=>{ handleFile("band",e.target.files[0]); e.target.value=""; });
-  $("#fileCigar").addEventListener("change",e=>{ handleFile("cigar",e.target.files[0]); e.target.value=""; });
 
   (function initCropper(){
     const frame=$("#cropFrame");
