@@ -362,7 +362,10 @@
   .admin-stats .stat{flex:1 1 40%;background:var(--panel);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;text-align:center}
   .admin-stats .stat b{display:block;font-size:21px;color:var(--accent-text)}
   .admin-stats .stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-  .admin-sec{margin-bottom:26px}
+  .admin-nav{position:sticky;top:0;z-index:5;background:var(--bg2);display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line-soft)}
+  .admin-nav button{font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid var(--gold-dim);background:var(--panel);color:var(--accent-text);white-space:nowrap}
+  .admin-nav button:active{transform:translateY(1px)}
+  .admin-sec{margin-bottom:26px;scroll-margin-top:64px}
   .admin-sec h3{margin:0 0 6px;font-size:22px;font-weight:700;color:var(--accent-text)}
   .admin-hint{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.4}
   .admin-optgroup{margin-bottom:16px}
@@ -623,27 +626,34 @@
       <span style="width:56px"></span>
     </div>
 
+    <div class="admin-nav">
+      <button type="button" data-jump="secNotify">Notifications</button>
+      <button type="button" data-jump="secLists">Lists</button>
+      <button type="button" data-jump="secPeople">People</button>
+      <button type="button" data-jump="secShops">Shops</button>
+    </div>
+
     <div class="admin-stats" id="adminStats">Loading…</div>
 
-    <div class="admin-sec">
+    <div class="admin-sec" id="secNotify">
       <h3>Notifications</h3>
       <p class="admin-hint">Turn the phone alerts (ntfy) on or off.</p>
       <div id="adminNotify">Loading…</div>
     </div>
 
-    <div class="admin-sec">
+    <div class="admin-sec" id="secLists">
       <h3>Dropdown lists</h3>
       <p class="admin-hint">Add or remove the choices people see in Origin, Wrapper and Binder. Changes apply to everyone.</p>
       <div id="adminOptions"></div>
     </div>
 
-    <div class="admin-sec">
+    <div class="admin-sec" id="secPeople">
       <h3>People</h3>
       <p class="admin-hint">Give free access, or remove an account.</p>
       <div id="adminUsers">Loading…</div>
     </div>
 
-    <div class="admin-sec">
+    <div class="admin-sec" id="secShops">
       <h3>Cigar shops</h3>
       <p class="admin-hint">Remove spam or bad entries from the shared directory.</p>
       <div id="adminShops">Loading…</div>
@@ -1245,7 +1255,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-114";
+  const APP_VERSION = "2026.11.29-115";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2925,6 +2935,8 @@
   }
   async function onAdminClick(e){
     const t=e.target; if(!t || !t.getAttribute) return;
+    const jump=t.getAttribute("data-jump");
+    if(jump){ const el=document.getElementById(jump); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); return; }
     const addCat=t.getAttribute("data-add");
     if(addCat){ const inp=$(`[data-addin="${addCat}"]`); const v=inp?inp.value.trim():""; if(!v){ if(inp) inp.focus(); return; }
       t.disabled=true; try{ await adminCall("options-add",{category:addCat,value:v}); if(inp) inp.value=""; await renderAdminOptions(); loadOptions(); }catch(err){ toast(err.message); } t.disabled=false; return; }
