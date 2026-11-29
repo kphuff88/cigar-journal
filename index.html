@@ -361,6 +361,8 @@
   .admin-sec h3{margin:0 0 6px;font-size:22px;font-weight:700;color:var(--accent-text)}
   .sec-count{font-size:15px;font-weight:600;color:var(--muted)}
   .admin-hint{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.4}
+  .admin-search{width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font-size:15px;-webkit-appearance:none;appearance:none}
+  .admin-search:focus{outline:2px solid var(--gold-dim)}
   .admin-optgroup{margin-bottom:16px}
   .admin-optgroup .cap{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:7px}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
@@ -656,6 +658,7 @@
     <div class="admin-sec" id="secShops">
       <h3>Cigar shops <span class="sec-count" id="adminShopsCount"></span></h3>
       <p class="admin-hint">Remove spam or bad entries from the shared directory.</p>
+      <input id="adminShopSearch" class="admin-search" type="search" placeholder="Search shops by name, address, or city…" autocomplete="off" aria-label="Search shops">
       <div id="adminShops">Loading…</div>
     </div>
   </div>
@@ -1256,7 +1259,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-120";
+  const APP_VERSION = "2026.11.29-121";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2828,6 +2831,7 @@
   $("#adminBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openAdmin(); });
   $("#adminClose").addEventListener("click",closeAdmin);
   $("#adminOverlay").addEventListener("click",onAdminClick);
+  $("#adminShopSearch").addEventListener("input",renderAdminShops);
   $("#subBtn").addEventListener("click",startCheckout);
   $("#trialBarGo").addEventListener("click",startCheckout);
   $("#payRetryBtn").addEventListener("click",()=>{ if(session) enterApp(session); });
@@ -2929,16 +2933,24 @@
       const shops=d.shops||[];
       adminShopsList = shops;
       { const sc=$("#adminShopsCount"); if(sc) sc.textContent="("+shops.length+")"; }
-      box.innerHTML = shops.map(s=>{
-        const thumb = s.photo_path
-          ? `<img class="shop-thumb" src="${esc(shopPhotoURL(s.photo_path))}" alt="" loading="lazy">`
-          : `<img class="shop-thumb" src="icon-app.svg?v=65" alt="" loading="lazy">`;
-        return `<div class="admin-row">${thumb}<div class="who">
-          <div class="em">${esc(s.name||"(unnamed)")}</div>
-          <div class="me"><span>${esc([s.address,s.city].filter(Boolean).join(", "))||"—"}</span></div>
-        </div><div class="acts"><button data-editshop="${esc(s.id)}">Edit</button><button class="danger" data-delshop="${esc(s.id)}">Delete</button></div></div>`;
-      }).join("") || `<div class="admin-empty">No shops yet.</div>`;
+      renderAdminShops();
     }catch(e){ box.innerHTML=`<div class="admin-empty">Couldn't load shops: ${esc(e.message)}</div>`; }
+  }
+  function renderAdminShops(){
+    const box=$("#adminShops"); if(!box) return;
+    const q=(($("#adminShopSearch")||{}).value||"").trim().toLowerCase();
+    const list=q
+      ? adminShopsList.filter(s=>((s.name||"")+" "+(s.address||"")+" "+(s.city||"")).toLowerCase().includes(q))
+      : adminShopsList;
+    box.innerHTML = list.map(s=>{
+      const thumb = s.photo_path
+        ? `<img class="shop-thumb" src="${esc(shopPhotoURL(s.photo_path))}" alt="" loading="lazy">`
+        : `<img class="shop-thumb" src="icon-app.svg?v=65" alt="" loading="lazy">`;
+      return `<div class="admin-row">${thumb}<div class="who">
+        <div class="em">${esc(s.name||"(unnamed)")}</div>
+        <div class="me"><span>${esc([s.address,s.city].filter(Boolean).join(", "))||"—"}</span></div>
+      </div><div class="acts"><button data-editshop="${esc(s.id)}">Edit</button><button class="danger" data-delshop="${esc(s.id)}">Delete</button></div></div>`;
+    }).join("") || `<div class="admin-empty">${adminShopsList.length?"No shops match your search.":"No shops yet."}</div>`;
   }
   async function onAdminClick(e){
     const t=e.target; if(!t || !t.getAttribute) return;
