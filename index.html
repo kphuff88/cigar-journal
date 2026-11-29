@@ -386,6 +386,14 @@
   .admin-row .acts button.danger{border-color:var(--danger);color:var(--danger)}
   .admin-row .acts button.gold{border-color:var(--gold-dim);color:var(--accent-text)}
   .admin-row .shop-thumb{width:46px;height:46px;flex:0 0 auto;border-radius:8px;object-fit:cover;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+  .ntf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .ntf-row .lbl{font-size:14.5px;color:var(--text)}
+  .switch{position:relative;width:48px;height:27px;flex:0 0 auto}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .switch .track{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.15s}
+  .switch .track:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+  .switch input:checked + .track{background:var(--gold-dim)}
+  .switch input:checked + .track:before{transform:translateX(21px)}
   .admin-empty{font-size:13px;color:var(--faint);padding:10px 0}
 
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + var(--safe-bottom));z-index:80;background:#140d07;border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:88%;text-align:center;box-shadow:0 6px 20px #0008}
@@ -616,6 +624,12 @@
     </div>
 
     <div class="admin-stats" id="adminStats">Loading…</div>
+
+    <div class="admin-sec">
+      <h3>Notifications</h3>
+      <p class="admin-hint">Turn the phone alerts (ntfy) on or off.</p>
+      <div id="adminNotify">Loading…</div>
+    </div>
 
     <div class="admin-sec">
       <h3>Dropdown lists</h3>
@@ -1231,7 +1245,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-113";
+  const APP_VERSION = "2026.11.29-114";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2824,7 +2838,34 @@
   }
   function openAdmin(){ const ov=$("#adminOverlay"); ov.classList.add("open"); ov.scrollTop=0; loadAdmin(); }
   function closeAdmin(){ $("#adminOverlay").classList.remove("open"); }
-  function loadAdmin(){ renderAdminOptions(); loadAdminUsers(); loadAdminShops(); }
+  function loadAdmin(){ renderAdminOptions(); loadAdminUsers(); loadAdminShops(); loadAdminNotify(); }
+  async function loadAdminNotify(){
+    const box=$("#adminNotify");
+    try{
+      const { data, error } = await sb.from("app_flags").select("key,enabled");
+      if(error){
+        if(/app_flags|does not exist|schema cache/i.test(error.message||"")){
+          box.innerHTML=`<div class="admin-empty">Not set up yet — run the notifications SQL (<b>supabase-notify.sql</b>) in Supabase, then reopen this screen.</div>`;
+        }else{
+          box.innerHTML=`<div class="admin-empty">Couldn't load: ${esc(error.message)}</div>`;
+        }
+        return;
+      }
+      const map={}; (data||[]).forEach(r=>{ map[r.key]=r.enabled; });
+      const row=(key,label)=>`<div class="ntf-row"><span class="lbl">${label}</span><label class="switch"><input type="checkbox" data-flag="${key}" ${map[key]!==false?"checked":""}><span class="track"></span></label></div>`;
+      box.innerHTML = row("notify_signups","New signups") + row("notify_shops","New cigar shops") + row("notify_feedback","Contact messages");
+      box.querySelectorAll("[data-flag]").forEach(cb=>cb.addEventListener("change",async()=>{
+        const key=cb.getAttribute("data-flag"), enabled=cb.checked;
+        cb.disabled=true;
+        try{
+          const { error } = await sb.from("app_flags").upsert({key, enabled});
+          if(error) throw error;
+          toast(enabled?"Alerts on":"Alerts off");
+        }catch(e){ cb.checked=!enabled; toast((e&&e.message)||"Couldn't change that"); }
+        finally{ cb.disabled=false; }
+      }));
+    }catch(e){ box.innerHTML=`<div class="admin-empty">Couldn't load notifications.</div>`; }
+  }
 
   async function renderAdminOptions(){
     const box=$("#adminOptions"); box.innerHTML="Loading…";
