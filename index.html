@@ -442,6 +442,15 @@
   .shop-card{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line-soft)}
   .shop-card .sphoto{width:90px;height:90px;flex:0 0 auto;object-fit:cover;border-radius:12px;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--muted);overflow:hidden}
   .shop-card .sbody{flex:1;min-width:0}
+  .shop-card{cursor:pointer}
+  .shopd-photo{width:100%;max-height:280px;object-fit:cover;border-radius:14px;display:block;margin-bottom:16px;background:var(--field)}
+  .shopd-photo-ph{width:100%;height:180px;border-radius:14px;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:56px;margin-bottom:16px}
+  .shopd-name{font-size:24px;font-weight:700;color:var(--text)}
+  .shopd-addr{font-size:15px;color:var(--muted);margin-top:4px}
+  .shopd-dist{font-size:13.5px;color:var(--accent-text);font-weight:700;margin-top:6px}
+  .shopd-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .shopd-btn{display:inline-flex;align-items:center;background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));color:var(--ink);border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+  .shopd-btn:active{transform:translateY(1px)}
   .shop-photo-pick{position:relative;border:1.5px dashed var(--line-soft);border-radius:12px;overflow:hidden;background:var(--field);min-height:120px;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .shop-photo-pick img{width:100%;max-height:240px;object-fit:cover;display:none}
   .shop-photo-pick.has-photo img{display:block}
@@ -927,6 +936,17 @@
   </div>
 </div>
 
+<!-- Shop detail -->
+<div class="overlay" id="shopDetailOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="sheet-btn" id="shopDetailBack">‹ Back</button>
+      <span style="width:52px"></span>
+    </div>
+    <div id="shopDetailBody"></div>
+  </div>
+</div>
+
 <!-- Wish list -->
 <div class="overlay" id="wishlistOverlay">
   <div class="sheet">
@@ -1216,7 +1236,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-109";
+  const APP_VERSION = "2026.11.29-110";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2208,25 +2228,16 @@
       const sphoto = s.photo_path
         ? `<img class="sphoto" src="${esc(shopPhotoURL(s.photo_path))}" alt="${esc(s.name)}" loading="lazy">`
         : `<div class="sphoto">🏬</div>`;
-      return `<div class="shop-card">
+      return `<div class="shop-card" data-shopid="${esc(s.id)}">
         ${sphoto}
         <div class="sbody">
           <div class="sname">${esc(s.name)}</div>
           ${addr?`<div class="saddr">${esc(addr)}</div>`:""}
-          ${s.notes?`<div class="shop-note">${esc(s.notes)}</div>`:""}
-          <div class="srow">
-            <div class="sactions">
-              <a href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">Directions ›</a>
-              <button data-share="${esc(s.id)}">Share</button>
-              ${mine?`<button data-edit="${esc(s.id)}">Edit</button>`:""}
-            </div>
-            ${dist}
-          </div>
+          ${dist?`<div class="srow">${dist}</div>`:""}
         </div>
       </div>`;
     }).join("");
-    list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openShopForm(b.getAttribute("data-edit"))));
-    list.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",()=>shareShop(b.getAttribute("data-share"))));
+    list.querySelectorAll("[data-shopid]").forEach(el=>el.addEventListener("click",()=>openShopDetail(el.getAttribute("data-shopid"))));
   }
   async function shareShop(id){
     const s=shops.find(x=>x.id===id); if(!s) return;
@@ -2312,6 +2323,31 @@
     setShopPhotoPreview("");
   }
   function closeShopForm(){ $("#shopFormOverlay").classList.remove("open"); shopEditingId=null; shopAdminMode=false; }
+  function openShopDetail(id){
+    const s=shops.find(x=>x.id===id); if(!s) return;
+    const addr=[s.address,s.city].filter(Boolean).join(", ");
+    const mine=s.created_by===session.user.id;
+    const photo = s.photo_path
+      ? `<img class="shopd-photo" src="${esc(shopPhotoURL(s.photo_path))}" alt="${esc(s.name)}">`
+      : `<div class="shopd-photo-ph">🏬</div>`;
+    let dist="";
+    if(myLoc && s.lat!=null && s.lng!=null){ const d=haversineMi(myLoc,{lat:s.lat,lng:s.lng}); dist=`<div class="shopd-dist">${d<0.1?"You're here":d.toFixed(1)+" mi away"}</div>`; }
+    $("#shopDetailBody").innerHTML=`
+      ${photo}
+      <div class="shopd-name">${esc(s.name)}</div>
+      ${addr?`<div class="shopd-addr">${esc(addr)}</div>`:""}
+      ${dist}
+      <div class="shopd-actions">
+        <a class="shopd-btn" href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">Directions ›</a>
+        <button class="shopd-btn" id="shopDetailShare">⤴ Share</button>
+        ${mine?`<button class="shopd-btn" id="shopDetailEdit">✎ Edit</button>`:""}
+      </div>
+      ${s.notes?`<div class="notes-block"><span class="k">Notes</span>${esc(s.notes)}</div>`:`<div class="notes-block" style="color:var(--faint)">No notes.</div>`}`;
+    const sh=$("#shopDetailShare"); if(sh) sh.addEventListener("click",()=>shareShop(id));
+    const ed=$("#shopDetailEdit"); if(ed) ed.addEventListener("click",()=>{ closeShopDetail(); openShopForm(id); });
+    const ov=$("#shopDetailOverlay"); ov.classList.add("open"); ov.scrollTop=0;
+  }
+  function closeShopDetail(){ $("#shopDetailOverlay").classList.remove("open"); }
   async function useCurrentLoc(){
     const btn=$("#s_locBtn"), prev=btn.textContent; btn.textContent="Getting location…"; btn.disabled=true;
     try{ shopLoc=await getLocation(); setLocStatus("Location captured ✓",true); }
@@ -2664,6 +2700,7 @@
   $("#shopsClose").addEventListener("click",closeShops);
   $("#shopAddBtn").addEventListener("click",()=>openShopForm(null));
   $("#shopFormCancel").addEventListener("click",closeShopForm);
+  $("#shopDetailBack").addEventListener("click",closeShopDetail);
   $("#shopSave").addEventListener("click",saveShop);
   $("#shopDelete").addEventListener("click",deleteShop);
   $("#s_locBtn").addEventListener("click",useCurrentLoc);
@@ -2785,7 +2822,7 @@
 
   window.addEventListener("keydown",e=>{ if(e.key==="Escape"){
     if($("#leaveOverlay").classList.contains("open")){ $("#leaveOverlay").classList.remove("open"); return; }
-    closeLegal(); closeContact(); closeThemePicker(); closeHelp(); closeCropper(); closeShopForm(); closeShops(); closeEditor(); closeDetail();
+    closeLegal(); closeContact(); closeThemePicker(); closeHelp(); closeCropper(); closeShopDetail(); closeShopForm(); closeShops(); closeEditor(); closeDetail();
   } });
   window.addEventListener("pagehide",freePhotoURLs);
 
