@@ -159,9 +159,7 @@
 
   .main-controls{display:flex;gap:10px;align-items:stretch;margin:0 0 8px}
   .list-filters{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
-  .main-controls .cigar-jump,.list-filters .cigar-jump,.filter-box{flex:1 1 calc(50% - 5px);min-width:0;width:auto;margin:0;box-sizing:border-box}
-  .filter-box{padding:12px 14px;border-radius:12px;border:2px solid var(--gold-dim);background:var(--field);color:var(--text);font-size:15px;-webkit-appearance:none;appearance:none}
-  .filter-box:focus{outline:2px solid var(--gold-dim)}
+  .main-controls .cigar-jump,.list-filters .cigar-jump{flex:1 1 calc(50% - 5px);min-width:0;width:auto;margin:0;box-sizing:border-box}
   .smiley{width:1.05em;height:1.05em;display:inline-block;vertical-align:-0.18em}
   .fav-toggle{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;text-align:left}
   .fav-toggle.on{color:var(--neon);border-color:var(--neon);box-shadow:0 0 11px -3px var(--neon)}
@@ -551,7 +549,7 @@
     </select>
   </div>
   <div class="main-controls">
-    <input id="listSearch" type="search" class="filter-box" placeholder="Search brand or name…" autocomplete="off" aria-label="Search cigars">
+    <select id="brandFilter" class="cigar-jump" aria-label="Filter by brand"><option value="">All brands</option></select>
     <select id="strengthFilter" class="cigar-jump" aria-label="Filter by strength">
       <option value="">All strengths</option>
       <option value="mild">Mild</option>
@@ -1258,7 +1256,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-119";
+  const APP_VERSION = "2026.11.29-120";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1311,7 +1309,7 @@
   let photoBand = null;   // {blob} new upload, or {path} existing, or null
   let currentRating = 0, currentProfile = 0, currentPrice = 0, currentFav = false;
   let sortMode = 'newest';   // sortSelect value; 'favorites' also filters to favorites
-  let searchTerm = '';
+  let brandFilter = '';
   let strengthFilter = '';
   const STRENGTH_RANGES={ mild:[1,2], medium:[3,5], full:[6,7] };
   function sortItems(items){
@@ -1330,8 +1328,7 @@
   function currentList(){
     let items=cigars.slice();
     if(sortMode==='favorites') items=items.filter(c=>c.favorite);
-    const q=searchTerm.trim().toLowerCase();
-    if(q) items=items.filter(c=>((c.brand||'')+' '+(c.name||'')+' '+(c.flavors||'')).toLowerCase().includes(q));
+    if(brandFilter) items=items.filter(c=>(c.brand||'').trim().toLowerCase()===brandFilter.toLowerCase());
     const sr=STRENGTH_RANGES[strengthFilter];
     if(sr) items=items.filter(c=>c.profile>=sr[0] && c.profile<=sr[1]);
     return sortItems(items);
@@ -1495,7 +1492,7 @@
     }else{
       username=""; loadedUserId=null; cigars=[]; freePhotoURLs();
       isAdminUser=false; { const ab=$("#adminBtn"); if(ab) ab.style.display="none"; } $("#adminOverlay").classList.remove("open");
-      sortMode='newest'; searchTerm=''; strengthFilter=''; { const ss=$("#sortSelect"); if(ss) ss.value='newest'; const ls=$("#listSearch"); if(ls) ls.value=''; const sf=$("#strengthFilter"); if(sf) sf.value=''; }
+      sortMode='newest'; brandFilter=''; strengthFilter=''; { const ss=$("#sortSelect"); if(ss) ss.value='newest'; const bf=$("#brandFilter"); if(bf) bf.value=''; const sf=$("#strengthFilter"); if(sf) sf.value=''; }
       $("#menuUser").innerHTML = "";
       $("#list").innerHTML="";
       $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
@@ -1823,6 +1820,17 @@
       const label=[c.brand,c.name].filter(Boolean).join(" - ")||"Unnamed cigar";
       return `<option value="${esc(c.id)}">${esc(label)}</option>`;
     }).join("");
+    populateBrands();
+  }
+  function populateBrands(){
+    const bf=$("#brandFilter"); if(!bf) return;
+    const map=new Map();   // lowercase key -> first-seen display casing
+    cigars.forEach(c=>{ const b=(c.brand||"").trim(); if(b && !map.has(b.toLowerCase())) map.set(b.toLowerCase(), b); });
+    const brands=[...map.values()].sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+    if(brandFilter && !map.has(brandFilter.toLowerCase())) brandFilter="";   // brand no longer exists
+    bf.innerHTML = `<option value="">All brands</option>` +
+      brands.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");
+    bf.value=brandFilter;
   }
   function render(){
     populateJump();
@@ -1830,7 +1838,7 @@
     $("#countPill").textContent=cigars.length;
     const list=$("#list");
     if(!items.length){
-      list.innerHTML = (searchTerm.trim() || strengthFilter)
+      list.innerHTML = (brandFilter || strengthFilter)
         ? `<div class="empty"><div class="big">🔍</div><p>No cigars match your filters.</p></div>`
         : sortMode==='favorites'
           ? `<div class="empty"><div class="big">${FLAME}</div><p>No favorites yet — open a cigar and mark it a favorite.</p></div>`
@@ -2750,7 +2758,7 @@
   $("#detailShare").addEventListener("click",shareCigar);
   $("#cigarJump").addEventListener("change",e=>{ const id=e.target.value; e.target.value=""; if(id) openDetail(id); });
   $("#sortSelect").addEventListener("change",e=>{ sortMode=e.target.value; render(); });
-  $("#listSearch").addEventListener("input",e=>{ searchTerm=e.target.value; render(); });
+  $("#brandFilter").addEventListener("change",e=>{ brandFilter=e.target.value; render(); });
   $("#strengthFilter").addEventListener("change",e=>{ strengthFilter=e.target.value; render(); });
   $("#favToggle").addEventListener("click",()=>setFav(!currentFav));
 
