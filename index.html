@@ -385,6 +385,7 @@
   .admin-row .acts button{font-size:12px;font-weight:600;border-radius:8px;padding:8px 9px;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--muted);white-space:nowrap}
   .admin-row .acts button.danger{border-color:var(--danger);color:var(--danger)}
   .admin-row .acts button.gold{border-color:var(--gold-dim);color:var(--accent-text)}
+  .admin-row .shop-thumb{width:46px;height:46px;flex:0 0 auto;border-radius:8px;object-fit:cover;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
   .admin-empty{font-size:13px;color:var(--faint);padding:10px 0}
 
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + var(--safe-bottom));z-index:80;background:#140d07;border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:88%;text-align:center;box-shadow:0 6px 20px #0008}
@@ -1236,7 +1237,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-111";
+  const APP_VERSION = "2026.11.29-112";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2887,10 +2888,15 @@
       const d = await adminCall("shops-list");
       const shops=d.shops||[];
       adminShopsList = shops;
-      box.innerHTML = shops.map(s=>`<div class="admin-row"><div class="who">
+      box.innerHTML = shops.map(s=>{
+        const thumb = s.photo_path
+          ? `<img class="shop-thumb" src="${esc(shopPhotoURL(s.photo_path))}" alt="" loading="lazy">`
+          : `<div class="shop-thumb">🏬</div>`;
+        return `<div class="admin-row">${thumb}<div class="who">
           <div class="em">${esc(s.name||"(unnamed)")}</div>
           <div class="me"><span>${esc([s.address,s.city].filter(Boolean).join(", "))||"—"}</span></div>
-        </div><div class="acts"><button data-editshop="${esc(s.id)}">Edit</button><button class="danger" data-delshop="${esc(s.id)}">Delete</button></div></div>`).join("") || `<div class="admin-empty">No shops yet.</div>`;
+        </div><div class="acts"><button data-editshop="${esc(s.id)}">Edit</button><button class="danger" data-delshop="${esc(s.id)}">Delete</button></div></div>`;
+      }).join("") || `<div class="admin-empty">No shops yet.</div>`;
     }catch(e){ box.innerHTML=`<div class="admin-empty">Couldn't load shops: ${esc(e.message)}</div>`; }
   }
   async function onAdminClick(e){
