@@ -49,7 +49,7 @@ begin
         'topic','REPLACE-WITH-YOUR-NTFY-CODE',
         'title','New Huffman''s Cigar Log signup',
         'message', coalesce(new.email,'(no email)'),
-        'priority',4,'tags',jsonb_build_array('tada')),
+        'priority',5,'tags',jsonb_build_array('tada')),
       headers := '{"Content-Type":"application/json"}'::jsonb
     );
   end if;
@@ -75,7 +75,7 @@ begin
         'message', coalesce(new.name,'(no name)')
           || case when coalesce(new.city,'')    <> '' then ' — ' || new.city else '' end
           || case when coalesce(new.address,'') <> '' then E'\n' || new.address else '' end,
-        'priority',4,'tags',jsonb_build_array('round_pushpin')),
+        'priority',5,'tags',jsonb_build_array('round_pushpin')),
       headers := '{"Content-Type":"application/json"}'::jsonb
     );
   end if;
@@ -100,7 +100,7 @@ begin
         'title','New Huffman''s Cigar Log message',
         'message', coalesce(new.message,'')
           || case when coalesce(new.reply_email,'') <> '' then E'\n\nReply to: ' || new.reply_email else '' end,
-        'priority',4,'tags',jsonb_build_array('envelope')),
+        'priority',5,'tags',jsonb_build_array('envelope')),
       headers := '{"Content-Type":"application/json"}'::jsonb
     );
   end if;
