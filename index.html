@@ -1261,19 +1261,18 @@
   "use strict";
   const $ = s => document.querySelector(s);
 
-  /* ---- Remove any old service worker + its caches (it caused blank/stuck
-     loads). The app now loads straight from the web every time. ---- */
+  /* ---- Service worker: registered ONLY for Web Push. It never caches the
+     app (see sw.js), so there's no stale/blank-load problem. ---- */
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then(regs => regs.forEach(r => r.unregister()))
-      .catch(() => {});
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   if (window.caches && caches.keys) {
     caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
   }
+  const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.30-128";
+  const APP_VERSION = "2026.11.30-129";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2962,9 +2961,40 @@
   }
   function openAdmin(){
     const ov=$("#adminOverlay"); ov.classList.add("open"); ov.scrollTop=0;
-    // iOS needs notification permission before the Badging API can mark the icon.
-    try{ if(("Notification" in window) && Notification.permission==="default") Notification.requestPermission(); }catch(e){}
+    // iOS needs notification permission for both the icon badge and Web Push.
+    try{
+      if("Notification" in window){
+        if(Notification.permission==="granted") enablePush();
+        else if(Notification.permission==="default") Notification.requestPermission().then(p=>{ if(p==="granted") enablePush(); });
+      }
+    }catch(e){}
     setAdminSeen(); loadAdmin();
+  }
+  // Subscribe this admin device to Web Push and store the subscription.
+  function urlB64ToUint8(base64){
+    const pad="=".repeat((4 - base64.length % 4) % 4);
+    const b64=(base64+pad).replace(/-/g,"+").replace(/_/g,"/");
+    const raw=atob(b64); const arr=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) arr[i]=raw.charCodeAt(i);
+    return arr;
+  }
+  async function enablePush(){
+    try{
+      if(!isAdminUser || !sb || !session) return;
+      if(!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+      if(typeof Notification==="undefined" || Notification.permission!=="granted") return;
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if(!sub){
+        sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC) });
+      }
+      const j = sub.toJSON();
+      if(!j || !j.endpoint || !j.keys) return;
+      await sb.from("push_subscriptions").upsert({
+        endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+        user_id: session.user.id, updated_at: new Date().toISOString()
+      }, { onConflict:"endpoint" });
+    }catch(e){ /* push just stays off if anything fails */ }
   }
   function closeAdmin(){ $("#adminOverlay").classList.remove("open"); }
   function loadAdmin(){ renderAdminOptions(); loadAdminUsers(); loadAdminShops(); loadAdminNotify(); loadAdminMessages(); }
