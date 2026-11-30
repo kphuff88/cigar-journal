@@ -509,6 +509,7 @@
     <button class="icon-btn" id="menuBtn" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="menu-pop" id="menuPop">
       <div class="menu-user" id="menuUser"></div>
+      <button id="acctBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>Account</button>
       <button id="wishBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg></span>Wish list</button>
       <button id="installBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v5M9.5 10h5"/></svg></span>Add to Home Screen</button>
       <button id="helpBtn"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 2.4"/><path d="M12 17h.01"/></svg></span>Help</button>
@@ -593,6 +594,7 @@
       <label class="keep-row" style="align-items:flex-start"><input type="checkbox" id="agreeAge"> <span>I am at least 21 years of age</span></label>
     </div>
 
+    <p class="fine" id="forgotRow" style="margin:2px 0 0"><a href="#" id="forgotLink" style="color:var(--accent-text)">Forgot your password?</a></p>
     <button class="go" id="authGo">Log in</button>
     <p class="fine" id="gateFine">Your email and password are stored securely by your Supabase backend. Photos and ratings are saved to your private cloud space.</p>
     <p class="fine">By continuing you agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span> and confirm you're of legal smoking age (21+). © Kevin Huffman LLC</p>
@@ -610,8 +612,10 @@
 
     <div id="paySubscribe">
       <div class="pay-price"><b>$4.99</b> / year</div>
-      <button class="go" id="subBtn">Subscribe — $4.99/year</button>
-      <p class="fine">You'll finish on Stripe's secure checkout page. Cancel anytime from the link in your email receipt.</p>
+      <p class="fine" style="text-align:left">Huffman's Cigar Log is a <b>$4.99/year</b> subscription that <b>renews automatically each year</b> at $4.99 (plus any applicable sales tax) until you cancel. Cancel anytime from <b>⋮ Menu → Account → Manage billing</b> — cancelling stops the next renewal and you keep access through the end of your paid year. See the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span>.</p>
+      <label class="keep-row" style="align-items:flex-start;text-align:left"><input type="checkbox" id="payAgree"> <span>I understand my subscription renews yearly until I cancel.</span></label>
+      <button class="go" id="subBtn" disabled>Subscribe — $4.99/year</button>
+      <p class="fine">You'll finish on Stripe's secure checkout page. A receipt is emailed to you after payment.</p>
     </div>
 
     <div id="payRetry" style="display:none">
@@ -620,6 +624,21 @@
     </div>
 
     <p class="fine"><a href="#" id="paySignOut" style="color:var(--accent-text)">Sign out</a></p>
+  </div>
+</div>
+
+<!-- Password recovery (opened from the reset-email link) -->
+<div class="overlay gate" id="recoverOverlay">
+  <div class="gate-card">
+    <img class="gate-mark" src="icon-app.svg?v=65" alt="Cigar Log">
+    <h2>Set a new password</h2>
+    <p class="sub">Choose a new password for your account, then you'll be signed in.</p>
+    <div class="err" id="recErr"></div>
+    <label for="recPass1">New password</label>
+    <input id="recPass1" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+    <label for="recPass2">Confirm new password</label>
+    <input id="recPass2" type="password" autocomplete="new-password" placeholder="Re-enter it">
+    <button class="go" id="recGo">Save new password</button>
   </div>
 </div>
 
@@ -1176,6 +1195,35 @@
   </div>
 </div>
 
+<!-- Account -->
+<div class="overlay" id="accountOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="sheet-btn" id="accountClose">‹ Back</button>
+      <h2>Account</h2>
+      <span style="width:52px"></span>
+    </div>
+    <p class="help-intro" id="acctWho"></p>
+
+    <div style="margin:4px 0 24px">
+      <p style="font-weight:800;margin:0 0 8px">Change password</p>
+      <div class="field"><label>New password</label><input id="acctPass1" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+      <div class="field"><label>Confirm new password</label><input id="acctPass2" type="password" autocomplete="new-password" placeholder="Re-enter it"></div>
+      <div class="err" id="acctPassErr"></div>
+      <button class="save-btn" id="acctPassBtn">Update password</button>
+    </div>
+
+    <div style="margin:0 0 24px">
+      <p style="font-weight:800;margin:0 0 6px">Subscription &amp; billing</p>
+      <p class="help-intro" style="margin:0 0 10px">Cancel your yearly renewal, update your payment card, or view past receipts — all on Stripe's secure page.</p>
+      <button class="save-btn" id="acctBillingBtn">Manage billing &amp; cancel</button>
+      <div class="err" id="acctBillErr"></div>
+    </div>
+
+    <button class="sheet-btn" id="acctSignOut" style="width:100%;margin-top:4px">Sign out</button>
+  </div>
+</div>
+
 <!-- Legal & privacy -->
 <div class="overlay" id="legalOverlay">
   <div class="sheet">
@@ -1274,7 +1322,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.30-133";
+  const APP_VERSION = "2026.11.30-134";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1482,6 +1530,7 @@
     $("#authPass").setAttribute("autocomplete", mode==="login" ? "current-password" : "new-password");
     $("#authPass").placeholder = mode==="login" ? "Your password" : "At least 6 characters";
     { const rows=$("#agreeRows"); if(rows) rows.style.display = mode==="signup" ? "block" : "none"; const a=$("#agreeLegal"), b=$("#agreeAge"); if(a) a.checked=false; if(b) b.checked=false; }
+    { const fr=$("#forgotRow"); if(fr) fr.style.display = mode==="login" ? "block" : "none"; }
     showErr("");
   }
   function showErr(msg){ const e=$("#gateErr"); e.textContent=msg; e.classList.toggle("show", !!msg); }
@@ -1568,7 +1617,7 @@
       $("#editorOverlay").classList.remove("open"); $("#leaveOverlay").classList.remove("open"); editingId=null; editorBaseline="";
       $("#detailOverlay").classList.remove("open");
       $("#wishlistOverlay").classList.remove("open"); wishlist=[];
-      $("#helpOverlay").classList.remove("open"); $("#themeOverlay").classList.remove("open"); $("#contactOverlay").classList.remove("open"); $("#legalOverlay").classList.remove("open");
+      $("#helpOverlay").classList.remove("open"); $("#themeOverlay").classList.remove("open"); $("#contactOverlay").classList.remove("open"); $("#legalOverlay").classList.remove("open"); $("#accountOverlay").classList.remove("open"); $("#recoverOverlay").classList.remove("open");
       $("#payOverlay").classList.remove("open");
       $("#trialBar").style.display="none";
       $("#countPill").textContent="0";
@@ -1576,6 +1625,88 @@
       setAuthMode("login");
       $("#gateOverlay").classList.add("open");
     }
+  }
+
+  /* ---------------- Account, password & billing ---------------- */
+  function setErr(id,msg){ const e=$(id); if(!e) return; e.textContent=msg||""; e.classList.toggle("show", !!msg); }
+
+  function openAccount(){
+    const who = (session && session.user && session.user.email) || "";
+    $("#acctWho").innerHTML = who ? ("Signed in as <b>"+esc(who)+"</b>") : "";
+    $("#acctPass1").value=""; $("#acctPass2").value="";
+    setErr("#acctPassErr",""); setErr("#acctBillErr","");
+    $("#accountOverlay").classList.add("open"); $("#accountOverlay").scrollTop=0;
+  }
+  function closeAccount(){ $("#accountOverlay").classList.remove("open"); }
+
+  async function changePassword(){
+    const p1=$("#acctPass1").value, p2=$("#acctPass2").value;
+    setErr("#acctPassErr","");
+    if(p1.length<6){ setErr("#acctPassErr","Password must be at least 6 characters."); return; }
+    if(p1!==p2){ setErr("#acctPassErr","The two passwords don't match."); return; }
+    if(!sb){ setErr("#acctPassErr","Couldn't reach the backend. Try again."); return; }
+    const btn=$("#acctPassBtn"); btn.disabled=true; const lbl=btn.textContent; btn.textContent="Updating…";
+    try{
+      const { error } = await sb.auth.updateUser({ password:p1 });
+      if(error) throw error;
+      $("#acctPass1").value=""; $("#acctPass2").value="";
+      toast("Password updated.");
+    }catch(e){ setErr("#acctPassErr", (e&&e.message)||"Couldn't update password."); }
+    finally{ btn.disabled=false; btn.textContent=lbl; }
+  }
+
+  async function openBillingPortal(){
+    setErr("#acctBillErr","");
+    if(!sb){ setErr("#acctBillErr","Couldn't reach the backend. Try again."); return; }
+    const btn=$("#acctBillingBtn"); btn.disabled=true; const lbl=btn.textContent; btn.textContent="Opening…";
+    try{
+      const returnTo = location.origin + location.pathname;
+      const { data, error } = await sb.functions.invoke("create-portal", { body:{ returnTo } });
+      if(error){
+        let detail=""; try{ const b=await error.context.json(); detail=b.detail||b.error||""; }catch(_){}
+        throw new Error(detail || error.message || "server error");
+      }
+      if(!data || !data.url) throw new Error((data && (data.detail||data.error)) || "no billing link returned");
+      window.location.href = data.url;
+    }catch(e){
+      btn.disabled=false; btn.textContent=lbl;
+      setErr("#acctBillErr", "Billing error: " + ((e&&e.message)||"unknown"));
+    }
+  }
+
+  async function forgotPassword(){
+    const u = ($("#authUser").value||"").trim().toLowerCase();
+    showErr(""); showSetupNote("");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)){ showErr("Type your email address above first, then tap Forgot your password."); return; }
+    if(!sb){ showErr("Couldn't reach the backend. Try again."); return; }
+    try{
+      const redirectTo = location.origin + location.pathname;
+      const { error } = await sb.auth.resetPasswordForEmail(u, { redirectTo });
+      if(error) throw error;
+      showSetupNote("Check your email — we sent a link to reset your password. Open it on this device to set a new one.");
+    }catch(e){ showErr((e&&e.message)||"Couldn't send the reset email."); }
+  }
+
+  /* Opened when the user taps the reset link in their email. */
+  function showRecovery(){
+    $("#recPass1").value=""; $("#recPass2").value=""; setErr("#recErr","");
+    $("#gateOverlay").classList.remove("open"); $("#payOverlay").classList.remove("open");
+    $("#recoverOverlay").classList.add("open");
+  }
+  async function doRecovery(){
+    const p1=$("#recPass1").value, p2=$("#recPass2").value;
+    setErr("#recErr","");
+    if(p1.length<6){ setErr("#recErr","Password must be at least 6 characters."); return; }
+    if(p1!==p2){ setErr("#recErr","The two passwords don't match."); return; }
+    if(!sb){ setErr("#recErr","Couldn't reach the backend. Try again."); return; }
+    const btn=$("#recGo"); btn.disabled=true; const lbl=btn.textContent; btn.textContent="Saving…";
+    try{
+      const { error } = await sb.auth.updateUser({ password:p1 });
+      if(error) throw error;
+      $("#recoverOverlay").classList.remove("open");
+      toast("Password set — you're signed in.");
+      if(session) onSession(session);
+    }catch(e){ setErr("#recErr",(e&&e.message)||"Couldn't set the password. The link may have expired — request a new one."); btn.disabled=false; btn.textContent=lbl; }
   }
 
   /* ---------------- Subscription / trial gate ---------------- */
@@ -2941,6 +3072,14 @@
   $("#adminOverlay").addEventListener("click",onAdminClick);
   $("#adminShopSearch").addEventListener("input",renderAdminShops);
   $("#adminUserSearch").addEventListener("input",renderAdminUsers);
+  $("#acctBtn").addEventListener("click",()=>{ menuPop.classList.remove("open"); openAccount(); });
+  $("#accountClose").addEventListener("click",closeAccount);
+  $("#acctPassBtn").addEventListener("click",changePassword);
+  $("#acctBillingBtn").addEventListener("click",openBillingPortal);
+  $("#acctSignOut").addEventListener("click",()=>{ closeAccount(); logout(); });
+  $("#forgotLink").addEventListener("click",(e)=>{ e.preventDefault(); forgotPassword(); });
+  $("#recGo").addEventListener("click",doRecovery);
+  { const pa=$("#payAgree"); if(pa) pa.addEventListener("change",()=>{ const b=$("#subBtn"); if(b) b.disabled=!pa.checked; }); }
   $("#subBtn").addEventListener("click",startCheckout);
   $("#trialBarGo").addEventListener("click",startCheckout);
   $("#payRetryBtn").addEventListener("click",()=>{ if(session) enterApp(session); });
@@ -3206,7 +3345,7 @@
       }catch(e){}
       try{ history.replaceState(null, "", location.pathname); }catch(e){}
     }
-    sb.auth.onAuthStateChange((_e,s)=>onSession(s));
+    sb.auth.onAuthStateChange((e,s)=>{ if(e==="PASSWORD_RECOVERY"){ session=s; showRecovery(); return; } onSession(s); });
     try{ const { data } = await sb.auth.getSession(); onSession(data.session); }catch(e){ onSession(null); }
     if(isiOS) maybeShowInstallBar("ios");
     const mv=$("#menuVer"); if(mv) mv.textContent = "Version " + APP_VERSION;
