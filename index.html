@@ -1220,6 +1220,13 @@
       <div class="err" id="acctBillErr"></div>
     </div>
 
+    <div style="margin:0 0 20px">
+      <p style="font-weight:800;margin:0 0 6px">Delete account</p>
+      <p class="help-intro" style="margin:0 0 10px">Permanently delete your account and everything in it — your cigars, photos, ratings and notes. This can't be undone. If you have a paid subscription, cancel it first under Manage billing so it won't renew.</p>
+      <button class="save-btn" id="acctDeleteBtn" style="background:#8a2b2b">Delete my account</button>
+      <div class="err" id="acctDelErr"></div>
+    </div>
+
     <button class="sheet-btn" id="acctSignOut" style="width:100%;margin-top:4px">Sign out</button>
   </div>
 </div>
@@ -1242,7 +1249,7 @@
         <p><b>How we use it.</b> To run the app. Your cigar log is private to you and syncs across the devices you sign in on. Shops you add appear in the shared shop directory for everyone.</p>
         <p><b>Where it's stored.</b> Your account and data are held by our backend provider, Supabase. Payments are handled by Stripe — we never see your full card number.</p>
         <p><b>Sharing.</b> We don't sell your data. We share it only with the services needed to run the app (Supabase, Stripe) or if the law requires it.</p>
-        <p><b>Your choices.</b> You can edit or delete any cigar at any time, and you can ask us to delete your whole account — just use <b>⋮ menu → Contact</b>.</p>
+        <p><b>Your choices.</b> You can edit or delete any cigar at any time, and you can permanently delete your whole account and all its data yourself in <b>⋮ menu → Account → Delete my account</b> (or ask us via <b>⋮ menu → Contact</b>).</p>
         <p><b>Keeping and deleting your data.</b> When you delete your account, your cigars, photos, ratings, and notes are <b>permanently removed</b> from the app, and any copies in routine backups are cleared within about 30 days. Shops you added to the shared directory may stay there for other users, without your name attached. We keep basic payment records only as long as the law requires. We don't otherwise hold on to your personal data after you leave.</p>
         <p><b>Your privacy rights.</b> Depending on where you live — for example California, Virginia, Colorado, Connecticut, Utah, and other states as their laws take effect — you may have the right to access, correct, delete, or get a copy of your personal information, and to opt out of its "sale" or "sharing." <b>We don't sell or share your personal information</b> for advertising. To make a request, use <b>⋮ menu → Contact</b> and we'll respond as the law requires.</p>
         <p><b>Children.</b> This app is for adults of legal smoking age and is not directed to anyone under 21. We don't knowingly collect personal information from children, and if we learn we've collected data from someone under 18, we'll delete it.</p>
@@ -1256,7 +1263,7 @@
         <p><b>Agreement.</b> By using Huffman's Cigar Log you agree to these terms. If you don't agree, please don't use the app.</p>
         <p><b>Who can use it.</b> It's for adults of legal smoking age (21+ in the US, or the legal age where you live).</p>
         <p><b>Your account.</b> Keep your password private; you're responsible for activity under your account.</p>
-        <p><b>Subscription.</b> New accounts get a 15-day free trial, then $4.99 per year, billed through Stripe. You can cancel anytime and keep access through the end of the paid period. Fees aren't prorated or refunded except where the law requires.</p>
+        <p><b>Subscription.</b> New accounts get a 15-day free trial, then $4.99 per year, billed through Stripe. It renews automatically each year until you cancel. You can cancel anytime in <b>⋮ menu → Account → Manage billing</b> and keep access through the end of the paid period. Fees aren't prorated or refunded except where the law requires.</p>
         <p><b>Acceptable use.</b> Don't misuse the app, spam, or post illegal, false, or offensive content (for example in the shop directory). We may remove content or suspend accounts that break these terms.</p>
         <p><b>Your content.</b> You keep ownership of what you add. You give us permission to store and display it as needed to run the app for you.</p>
         <p><b>No warranty.</b> The app is provided "as is," without warranties of any kind, and is not medical, health, or professional advice.</p>
@@ -1322,7 +1329,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.30-134";
+  const APP_VERSION = "2026.11.30-135";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1685,6 +1692,24 @@
       if(error) throw error;
       showSetupNote("Check your email — we sent a link to reset your password. Open it on this device to set a new one.");
     }catch(e){ showErr((e&&e.message)||"Couldn't send the reset email."); }
+  }
+
+  async function deleteAccount(){
+    setErr("#acctDelErr","");
+    if(!sb){ setErr("#acctDelErr","Couldn't reach the backend. Try again."); return; }
+    const sure = window.confirm("Permanently delete your account?\n\nThis removes your cigars, photos, ratings and notes forever. It cannot be undone.");
+    if(!sure) return;
+    const typed = window.prompt("This can't be undone. Type DELETE to confirm:");
+    if((typed||"").trim().toUpperCase()!=="DELETE"){ setErr("#acctDelErr","Deletion cancelled — nothing was removed."); return; }
+    const btn=$("#acctDeleteBtn"); btn.disabled=true; const lbl=btn.textContent; btn.textContent="Deleting…";
+    try{
+      const { data, error } = await sb.functions.invoke("delete-account", { body:{} });
+      if(error){ let d=""; try{ const b=await error.context.json(); d=b.detail||b.error||""; }catch(_){ } throw new Error(d||error.message||"server error"); }
+      if(data && data.error) throw new Error(data.detail || data.error);
+      closeAccount();
+      try{ alert("Your account and all its data have been deleted. Thanks for giving Cigar Log a try."); }catch(_){}
+      await logout();
+    }catch(e){ btn.disabled=false; btn.textContent=lbl; setErr("#acctDelErr","Couldn't delete: "+((e&&e.message)||"unknown")); }
   }
 
   /* Opened when the user taps the reset link in their email. */
@@ -3076,6 +3101,7 @@
   $("#accountClose").addEventListener("click",closeAccount);
   $("#acctPassBtn").addEventListener("click",changePassword);
   $("#acctBillingBtn").addEventListener("click",openBillingPortal);
+  $("#acctDeleteBtn").addEventListener("click",deleteAccount);
   $("#acctSignOut").addEventListener("click",()=>{ closeAccount(); logout(); });
   $("#forgotLink").addEventListener("click",(e)=>{ e.preventDefault(); forgotPassword(); });
   $("#recGo").addEventListener("click",doRecovery);
