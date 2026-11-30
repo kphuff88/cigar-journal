@@ -1274,7 +1274,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.30-132";
+  const APP_VERSION = "2026.11.30-133";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2298,9 +2298,13 @@
     });
   }
   function mapsUrl(s){
+    // Prefer the typed address so Directions pins where the address actually is.
+    // A stored lat/lng comes from automatic geocoding and can be off; it's kept
+    // only for the rough "Near me" distance sort, not for Directions.
+    const q=encodeURIComponent([s.name,s.address,s.city].filter(Boolean).join(", "));
+    if(q) return `https://www.google.com/maps/search/?api=1&query=${q}`;
     if(s.lat!=null && s.lng!=null) return `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
-    const q=encodeURIComponent([s.name,s.address,s.city].filter(Boolean).join(" "));
-    return `https://www.google.com/maps/search/?api=1&query=${q}`;
+    return "https://www.google.com/maps";
   }
   async function openShops(){
     if(!session){ $("#gateOverlay").classList.add("open"); return; }
