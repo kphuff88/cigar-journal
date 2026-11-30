@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kphuff88.github.io/cigar-journal/sitemap.xml
+Sitemap: https://huffmanscigarlog.com/sitemap.xml

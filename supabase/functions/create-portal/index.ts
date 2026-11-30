@@ -21,7 +21,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SITE_FALLBACK = "https://kphuff88.github.io/cigar-journal/";
+const SITE_FALLBACK = "https://huffmanscigarlog.com/";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });

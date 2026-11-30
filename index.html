@@ -12,7 +12,7 @@
 <title>Huffman's Cigar Log</title>
 
 <!-- Search engines: canonical address + crawl hints -->
-<link rel="canonical" href="https://kphuff88.github.io/cigar-journal/">
+<link rel="canonical" href="https://huffmanscigarlog.com/">
 <meta name="robots" content="index, follow">
 
 <!-- Social / link preview (shows a nice card when the link is shared anywhere) -->
@@ -20,14 +20,14 @@
 <meta property="og:site_name" content="Huffman's Cigar Log">
 <meta property="og:title" content="Huffman's Cigar Log">
 <meta property="og:description" content="Log every cigar. Never forget a favorite. Remember the bad ones. A simple cigar journal that works on any phone or computer — rate, photograph, and remember every cigar you smoke.">
-<meta property="og:url" content="https://kphuff88.github.io/cigar-journal/">
-<meta property="og:image" content="https://kphuff88.github.io/cigar-journal/og-image.png">
+<meta property="og:url" content="https://huffmanscigarlog.com/">
+<meta property="og:image" content="https://huffmanscigarlog.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Huffman's Cigar Log">
 <meta name="twitter:description" content="Log every cigar. Never forget a favorite. Remember the bad ones. A simple cigar journal that works on any phone or computer.">
-<meta name="twitter:image" content="https://kphuff88.github.io/cigar-journal/og-image.png">
+<meta name="twitter:image" content="https://huffmanscigarlog.com/og-image.png">
 
 <!-- Google Search Console verification:
      After you add the site in Search Console (HTML tag method), paste the
@@ -1329,7 +1329,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.30-135";
+  const APP_VERSION = "2026.11.30-136";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2411,7 +2411,7 @@
     if(c.price)   lines.push(`Price: ${"$".repeat(c.price)}`);
     if(c.notes)   lines.push(`\nNotes: ${c.notes}`);
     lines.push(`\nThought you might like this one!`);
-    lines.push(`— Sent from Cigar Log (https://kphuff88.github.io/cigar-journal/)`);
+    lines.push(`— Sent from Cigar Log (https://huffmanscigarlog.com/)`);
     return { title, text: lines.join("\n") };
   }
   async function shareCigar(){
