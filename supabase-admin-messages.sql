@@ -16,18 +16,18 @@ grant select, update, delete on table public.feedback to authenticated;
 drop policy if exists "feedback_admin_read" on public.feedback;
 create policy "feedback_admin_read" on public.feedback
   for select to authenticated
-  using ((auth.jwt() ->> 'email') = 'REPLACE-WITH-YOUR-ADMIN-EMAIL');
+  using (lower(auth.jwt() ->> 'email') = lower('REPLACE-WITH-YOUR-ADMIN-EMAIL'));
 
 drop policy if exists "feedback_admin_update" on public.feedback;
 create policy "feedback_admin_update" on public.feedback
   for update to authenticated
-  using      ((auth.jwt() ->> 'email') = 'REPLACE-WITH-YOUR-ADMIN-EMAIL')
-  with check ((auth.jwt() ->> 'email') = 'REPLACE-WITH-YOUR-ADMIN-EMAIL');
+  using      (lower(auth.jwt() ->> 'email') = lower('REPLACE-WITH-YOUR-ADMIN-EMAIL'))
+  with check (lower(auth.jwt() ->> 'email') = lower('REPLACE-WITH-YOUR-ADMIN-EMAIL'));
 
 drop policy if exists "feedback_admin_delete" on public.feedback;
 create policy "feedback_admin_delete" on public.feedback
   for delete to authenticated
-  using ((auth.jwt() ->> 'email') = 'REPLACE-WITH-YOUR-ADMIN-EMAIL');
+  using (lower(auth.jwt() ->> 'email') = lower('REPLACE-WITH-YOUR-ADMIN-EMAIL'));
 
 -- 2) Lightweight signup log so the app can count new signups for the badge
 --    (auth.users itself isn't readable from the app).
@@ -41,7 +41,7 @@ grant select on table public.signup_log to authenticated;
 drop policy if exists "signup_log_admin_read" on public.signup_log;
 create policy "signup_log_admin_read" on public.signup_log
   for select to authenticated
-  using ((auth.jwt() ->> 'email') = 'REPLACE-WITH-YOUR-ADMIN-EMAIL');
+  using (lower(auth.jwt() ->> 'email') = lower('REPLACE-WITH-YOUR-ADMIN-EMAIL'));
 
 create or replace function public.log_signup()
   returns trigger language plpgsql security definer set search_path = public
