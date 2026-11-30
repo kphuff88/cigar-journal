@@ -121,6 +121,8 @@
   header{position:sticky;top:0;z-index:20;padding:calc(15px + var(--safe-top)) 18px 13px;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg2) 72%,transparent 100%);display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brandmark{display:flex;align-items:center;gap:10px}
   .brandmark .mark{width:36px;height:36px;border-radius:9px;flex:0 0 auto;object-fit:cover;box-shadow:0 2px 6px #0006}
+  .brandmark .mascot{width:42px;height:42px;border-radius:50%;flex:0 0 auto;object-fit:cover;object-position:48% 32%;background:radial-gradient(circle at 50% 42%,#f3e7d2,#d9c39b);border:1.5px solid #c19763;box-shadow:0 2px 6px #0006}
+  .help-mascot{float:right;width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:48% 32%;margin:0 0 8px 12px;background:radial-gradient(circle at 50% 42%,#f3e7d2,#d9c39b);border:2px solid #c19763;box-shadow:0 2px 8px #0005}
   header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.3px}
   header h1 small{display:block;font-size:11px;color:var(--faint);font-weight:500;letter-spacing:.6px;margin-top:1px;text-transform:uppercase}
   .owner{display:block;font-size:.5em;font-weight:600;letter-spacing:.55em;line-height:1;margin-bottom:.1em;opacity:.95;text-indent:.55em}
@@ -499,7 +501,7 @@
 
 <header>
   <div class="brandmark">
-    <img class="mark" src="icon-app.svg?v=65" alt="Cigar Log">
+    <img class="mascot" src="mascot.webp?v=130" alt="Big Kev mascot">
     <h1><span class="owner">Huffman's</span><span class="brandname">Cigar Log</span></h1>
   </div>
   <div class="tools">
@@ -1019,6 +1021,7 @@
       <div class="help-body">
         <p>It's your pocket cigar journal. Keep a personal record of every cigar you smoke — with photos, a rating, and notes — so you remember the ones you loved and the ones to skip.</p>
         <p>Your log is <b>private to you</b> and saved online, so it's there on your phone, tablet, and computer whenever you sign in. Because it's saved online instead of just on your phone, you won't lose it if you change or lose a device.</p>
+        <img class="help-mascot" src="mascot.webp?v=130" alt="Big Kev">
         <p>A quick note from me: I kept trying new cigars and never remembering what I thought of each one — and I couldn't find an app to keep track without paying a lot. So I wrote my own. It's meant to be simple, functional, and cheap. Suggestions and ideas from users are always welcome. I'd love to give it away, but it does cost a bit to run, so thank you for your support. I hope you enjoy Huffman's Cigar Log. — Big Kev</p>
       </div>
     </details>
@@ -1272,7 +1275,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.30-129";
+  const APP_VERSION = "2026.11.30-130";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
