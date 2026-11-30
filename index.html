@@ -393,6 +393,10 @@
   .switch input:checked + .track{background:var(--gold-dim)}
   .switch input:checked + .track:before{transform:translateX(21px)}
   .admin-empty{font-size:13px;color:var(--faint);padding:10px 0}
+  .admin-row.msg{align-items:flex-start}
+  .admin-row.msg .em{white-space:normal;line-height:1.4;font-weight:500}
+  .admin-row.msg.unread .em{font-weight:700}
+  .admin-row.msg.unread{background:#c0922f12;border-radius:10px;padding-left:8px;padding-right:8px;margin:0 -8px}
 
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + var(--safe-bottom));z-index:80;background:#140d07;border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:88%;text-align:center;box-shadow:0 6px 20px #0008}
   .toast.show{opacity:1}
@@ -630,6 +634,7 @@
 
     <div class="admin-nav">
       <button type="button" data-jump="secNotify">Notifications</button>
+      <button type="button" data-jump="secMessages">Messages</button>
       <button type="button" data-jump="secLists">Lists</button>
       <button type="button" data-jump="secPeople">Users</button>
       <button type="button" data-jump="secShops">Shops</button>
@@ -641,6 +646,12 @@
       <h3>Notifications</h3>
       <p class="admin-hint">Turn the phone alerts (ntfy) on or off.</p>
       <div id="adminNotify">Loading…</div>
+    </div>
+
+    <div class="admin-sec" id="secMessages">
+      <h3>Messages <span class="sec-count" id="adminMsgCount"></span></h3>
+      <p class="admin-hint">Messages people send from ⋮ menu → Contact. Tap a reply email to answer.</p>
+      <div id="adminMessages">Loading…</div>
     </div>
 
     <div class="admin-sec" id="secLists">
@@ -1262,7 +1273,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.29-126";
+  const APP_VERSION = "2026.11.30-127";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -2947,10 +2958,65 @@
   async function checkAdmin(){
     try{ const d = await adminCall("whoami"); isAdminUser = !!(d && d.admin); }catch(e){ isAdminUser=false; }
     const b=$("#adminBtn"); if(b) b.style.display = isAdminUser ? "flex" : "none";
+    if(isAdminUser) updateAdminBadge();
   }
-  function openAdmin(){ const ov=$("#adminOverlay"); ov.classList.add("open"); ov.scrollTop=0; loadAdmin(); }
+  function openAdmin(){
+    const ov=$("#adminOverlay"); ov.classList.add("open"); ov.scrollTop=0;
+    // iOS needs notification permission before the Badging API can mark the icon.
+    try{ if(("Notification" in window) && Notification.permission==="default") Notification.requestPermission(); }catch(e){}
+    setAdminSeen(); loadAdmin();
+  }
   function closeAdmin(){ $("#adminOverlay").classList.remove("open"); }
-  function loadAdmin(){ renderAdminOptions(); loadAdminUsers(); loadAdminShops(); loadAdminNotify(); }
+  function loadAdmin(){ renderAdminOptions(); loadAdminUsers(); loadAdminShops(); loadAdminNotify(); loadAdminMessages(); }
+
+  // ---- Admin: contact messages inbox + home-screen icon badge ----
+  let adminMessagesList = [];
+  function adminSeenTs(){ try{ return localStorage.getItem("cigar_admin_seen") || ""; }catch(e){ return ""; } }
+  function setAdminSeen(){ try{ localStorage.setItem("cigar_admin_seen", new Date().toISOString()); }catch(e){} }
+  // Count unhandled messages + new shops/signups since last Admin visit; show on the icon.
+  async function updateAdminBadge(){
+    if(!isAdminUser || !sb || !("setAppBadge" in navigator)) return;
+    try{
+      let seen = adminSeenTs();
+      if(!seen){ setAdminSeen(); seen = adminSeenTs(); }   // first run starts "now" — no false badge
+      let msgs=0, shops=0, signups=0;
+      try{ const r = await sb.from("feedback").select("id",{count:"exact",head:true}).eq("handled",false); msgs = r.count||0; }catch(_){}
+      try{ const r = await sb.from("shops").select("id",{count:"exact",head:true}).gt("created_at",seen); shops = r.count||0; }catch(_){}
+      try{ const r = await sb.from("signup_log").select("id",{count:"exact",head:true}).gt("created_at",seen); signups = r.count||0; }catch(_){}
+      const total = msgs + shops + signups;
+      try{ if(total>0) navigator.setAppBadge(total); else navigator.clearAppBadge(); }catch(_){}
+    }catch(_){}
+  }
+  async function loadAdminMessages(){
+    const box=$("#adminMessages"); if(!box) return;
+    box.innerHTML="Loading…";
+    try{
+      const { data, error } = await sb.from("feedback")
+        .select("id,message,reply_email,handled,created_at")
+        .order("created_at",{ascending:false}).limit(300);
+      if(error){
+        box.innerHTML = /feedback|permission|does not exist|schema cache/i.test(error.message||"")
+          ? `<div class="admin-empty">Run <b>supabase-admin-messages.sql</b> in Supabase to read messages here.</div>`
+          : `<div class="admin-empty">Couldn't load: ${esc(error.message)}</div>`;
+        return;
+      }
+      adminMessagesList = data || [];
+      const unread = adminMessagesList.filter(m=>!m.handled).length;
+      { const c=$("#adminMsgCount"); if(c) c.textContent = unread ? `(${unread} new)` : `(${adminMessagesList.length})`; }
+      box.innerHTML = adminMessagesList.map(m=>{
+        let when=""; try{ when=new Date(m.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }catch(e){ when=(m.created_at||"").slice(0,10); }
+        const email = m.reply_email ? `<a href="mailto:${esc(m.reply_email)}">${esc(m.reply_email)}</a>` : "no reply email";
+        return `<div class="admin-row msg${m.handled?'':' unread'}"><div class="who">
+            <div class="em">${esc(m.message)}</div>
+            <div class="me"><span>${email}</span><span>${esc(when)}</span></div>
+          </div><div class="acts">
+            ${m.handled?'':`<button class="gold" data-handled="${esc(m.id)}">Mark done</button>`}
+            <button class="danger" data-delmsg="${esc(m.id)}">Delete</button>
+          </div></div>`;
+      }).join("") || `<div class="admin-empty">No messages yet.</div>`;
+    }catch(e){ box.innerHTML=`<div class="admin-empty">Couldn't load messages.</div>`; }
+    updateAdminBadge();
+  }
   async function loadAdminNotify(){
     const box=$("#adminNotify");
     try{
@@ -3069,6 +3135,10 @@
     if(es){ const shop=adminShopsList.find(x=>x.id===es); if(shop) openShopForm(es, shop); return; }
     const ds=t.getAttribute("data-delshop");
     if(ds){ if(!confirm("Delete this shop from the shared directory?")) return; t.disabled=true; try{ await adminCall("shop-delete",{id:ds}); toast("Shop deleted"); await loadAdminShops(); }catch(err){ toast(err.message); t.disabled=false; } return; }
+    const mh=t.getAttribute("data-handled");
+    if(mh){ t.disabled=true; try{ await sb.from("feedback").update({handled:true}).eq("id",mh); await loadAdminMessages(); }catch(err){ toast(err.message); t.disabled=false; } return; }
+    const dm=t.getAttribute("data-delmsg");
+    if(dm){ if(!confirm("Delete this message?")) return; t.disabled=true; try{ await sb.from("feedback").delete().eq("id",dm); toast("Message deleted"); await loadAdminMessages(); }catch(err){ toast(err.message); t.disabled=false; } return; }
   }
 
   /* ---------------- Boot ---------------- */
