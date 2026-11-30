@@ -33,7 +33,8 @@ Deno.serve(async (req) => {
   try {
     const caller = await getUser(req);
     if (!caller) return json({ error: "You need to be signed in." }, 401);
-    const isAdmin = !!ADMIN_EMAIL && caller.email.toLowerCase() === ADMIN_EMAIL;
+    let isAdmin = !!ADMIN_EMAIL && caller.email.toLowerCase() === ADMIN_EMAIL;
+    if (!isAdmin && SERVICE && SB_URL) { try { isAdmin = await isAdminInTable(caller.id); } catch { /* ignore */ } }
 
     const body = await req.json().catch(() => ({}));
     const action = (body && body.action) || "";
@@ -46,6 +47,7 @@ Deno.serve(async (req) => {
       case "users":          return json(await listUsers());
       case "comp":           return json(await setComp(body.user_id, body.comped !== false, body.note || ""));
       case "delete-user":    return json(await deleteUser(body.user_id, caller.id));
+      case "set-admin":      return json(await setAdmin(body.user_id, (body.email || ""), body.make !== false));
       case "options-get":    return json(await getOptions());
       case "options-add":    return json(await addOption(body.category, body.value));
       case "options-remove": return json(await removeOption(body.id));
@@ -105,6 +107,11 @@ async function listUsers() {
     comped[row.user_id] = !!row.comped;
   }
 
+  // Admins
+  const adm = await rest("admins?select=user_id");
+  const adminSet = new Set<string>();
+  if (Array.isArray(adm.data)) for (const row of adm.data as Array<{ user_id: string }>) adminSet.add(row.user_id);
+
   const now = Date.now();
   const out = [];
   let subs = 0;
@@ -120,6 +127,7 @@ async function listUsers() {
     if (isComp) status = "Free (comped)";
     else if (subscribed) status = "Subscribed";
     else if (inTrial) status = `Trial · ${daysLeft}d left`;
+    const isOwner = !!ADMIN_EMAIL && u.email.toLowerCase() === ADMIN_EMAIL;
     out.push({
       user_id: u.id,
       email: u.email,
@@ -128,6 +136,8 @@ async function listUsers() {
       comped: isComp,
       subscribed,
       status,
+      admin: isOwner || adminSet.has(u.id),
+      owner: isOwner,
     });
   }
   out.sort((a, b) => (a.joined < b.joined ? 1 : -1));
@@ -163,6 +173,31 @@ async function deleteUser(userId: string, callerId: string) {
   const r = await fetch(SB_URL + "/auth/v1/admin/users/" + userId, { method: "DELETE", headers: svc });
   if (!r.ok) return { error: "Couldn't delete that user." };
   return { ok: true };
+}
+
+/* ---------- admins ---------- */
+async function isAdminInTable(userId: string): Promise<boolean> {
+  const r = await rest("admins?select=user_id&user_id=eq." + encodeURIComponent(userId) + "&limit=1");
+  return r.ok && Array.isArray(r.data) && (r.data as unknown[]).length > 0;
+}
+async function setAdmin(userId: string, email: string, make: boolean) {
+  if (!userId) return { error: "Missing user." };
+  // The owner (ADMIN_EMAIL) always stays admin.
+  if (!make && ADMIN_EMAIL && email.toLowerCase() === ADMIN_EMAIL) {
+    return { error: "The owner account always stays an admin." };
+  }
+  if (make) {
+    const r = await rest("admins?on_conflict=user_id", {
+      method: "POST",
+      headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ user_id: userId, email }),
+    });
+    if (!r.ok) return { error: `Couldn't grant admin (HTTP ${r.status}): ${detail(r.data)}` };
+    return { ok: true, admin: true };
+  }
+  const r = await rest("admins?user_id=eq." + encodeURIComponent(userId), { method: "DELETE", headers: { "Prefer": "return=minimal" } });
+  if (!r.ok) return { error: `Couldn't remove admin (HTTP ${r.status}): ${detail(r.data)}` };
+  return { ok: true, admin: false };
 }
 
 /* ---------- dropdown options ---------- */

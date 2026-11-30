@@ -1273,7 +1273,7 @@
   }
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.11.30-127";
+  const APP_VERSION = "2026.11.30-128";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -3083,10 +3083,15 @@
       const badge = u.comped ? `<span class="admin-badge on">Free</span>`
         : (u.subscribed ? `<span class="admin-badge on">Subscribed</span>`
         : `<span class="admin-badge warn">${esc(u.status)}</span>`);
+      const roleTag = u.owner ? `<span class="admin-badge on">Owner</span>`
+        : (u.admin ? `<span class="admin-badge on">Admin</span>` : "");
+      const adminBtn = u.owner ? ""
+        : `<button data-admin="${esc(u.user_id)}" data-adminon="${u.admin?"1":"0"}" data-adminemail="${esc(u.email)}">${u.admin?"Remove admin":"Make admin"}</button>`;
       return `<div class="admin-row"><div class="who">
           <div class="em">${esc(u.email)}</div>
-          <div class="me">${badge}<span>${u.cigars} cigars</span><span>joined ${esc(u.joined)}</span></div>
+          <div class="me">${badge}${roleTag}<span>${u.cigars} cigars</span><span>joined ${esc(u.joined)}</span></div>
         </div><div class="acts">
+          ${adminBtn}
           <button class="gold" data-comp="${esc(u.user_id)}" data-on="${u.comped?"1":"0"}">${u.comped?"Remove free":"Make free"}</button>
           <button class="danger" data-del="${esc(u.user_id)}" data-em="${esc(u.email)}">Delete</button>
         </div></div>`;
@@ -3129,6 +3134,10 @@
     if(rm){ try{ await adminCall("options-remove",{id:rm}); await renderAdminOptions(); loadOptions(); }catch(err){ toast(err.message); } return; }
     const comp=t.getAttribute("data-comp");
     if(comp){ const on=t.getAttribute("data-on")==="1"; t.disabled=true; try{ await adminCall("comp",{user_id:comp,comped:!on}); await loadAdminUsers(); }catch(err){ toast(err.message); t.disabled=false; } return; }
+    const ad=t.getAttribute("data-admin");
+    if(ad){ const on=t.getAttribute("data-adminon")==="1"; const em=t.getAttribute("data-adminemail")||"this user";
+      if(!confirm(on ? `Remove admin rights from ${em}?` : `Give ADMIN rights to ${em}?\n\nThey'll be able to read all contact messages, delete users and shops, and change settings. Only do this for someone you fully trust.`)) return;
+      t.disabled=true; try{ await adminCall("set-admin",{user_id:ad, email:em, make:!on}); toast(on?"Admin removed":"Admin granted ✓"); await loadAdminUsers(); }catch(err){ toast(err.message); t.disabled=false; } return; }
     const del=t.getAttribute("data-del");
     if(del){ const em=t.getAttribute("data-em")||"this account"; if(!confirm("Delete "+em+" ?\n\nThis permanently removes the account and all of its cigars. This cannot be undone.")) return; t.disabled=true; try{ await adminCall("delete-user",{user_id:del}); toast("Account deleted"); await loadAdminUsers(); }catch(err){ toast(err.message); t.disabled=false; } return; }
     const es=t.getAttribute("data-editshop");
