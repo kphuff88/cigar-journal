@@ -1329,7 +1329,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.01-138";
+  const APP_VERSION = "2026.12.01-139";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1726,8 +1726,17 @@
     if(!sb){ setErr("#recErr","Couldn't reach the backend. Try again."); return; }
     const btn=$("#recGo"); btn.disabled=true; const lbl=btn.textContent; btn.textContent="Saving…";
     try{
-      const { error } = await sb.auth.updateUser({ password:p1 });
-      if(error) throw error;
+      // The recovery session can take a moment to settle after the email link
+      // opens, so wait for it to be ready (up to ~3s) before saving — this stops
+      // the first click from silently failing.
+      for(let i=0;i<10;i++){
+        const { data } = await sb.auth.getSession();
+        if(data && data.session) break;
+        await new Promise(r=>setTimeout(r,300));
+      }
+      let res = await sb.auth.updateUser({ password:p1 });
+      if(res.error){ await new Promise(r=>setTimeout(r,600)); res = await sb.auth.updateUser({ password:p1 }); }
+      if(res.error) throw res.error;
       $("#recoverOverlay").classList.remove("open");
       toast("Password set — you're signed in.");
       if(session) onSession(session);
