@@ -217,6 +217,11 @@
   .sheet-head h2{margin:0;font-size:18px}
   .link-btn{background:none;border:none;color:var(--accent-text);font-size:16px;font-weight:600;cursor:pointer;padding:6px}
   .link-btn.muted{color:var(--muted)}
+  .pw-wrap{ position:relative; display:block; }
+  .pw-wrap > input{ padding-right:44px !important; }
+  .pw-eye{ position:absolute; right:7px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; padding:6px; line-height:0; color:var(--accent-text); }
+  .pw-eye svg{ width:22px; height:22px; display:block; }
+  input[type=password]::-ms-reveal, input[type=password]::-ms-clear{ display:none; }
   .sheet-btn{background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));color:var(--ink);border:none;border-radius:10px;height:34px;padding:0 11px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
   .sheet-btn.sheet-icon{padding:0 10px}
   .sh-group{display:flex;align-items:center;gap:7px}
@@ -1329,7 +1334,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.01-139";
+  const APP_VERSION = "2026.12.01-140";
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -3114,6 +3119,20 @@
   $("#acctSignOut").addEventListener("click",()=>{ closeAccount(); logout(); });
   $("#forgotLink").addEventListener("click",(e)=>{ e.preventDefault(); forgotPassword(); });
   $("#recGo").addEventListener("click",doRecovery);
+  // Gold "show password" eye on every password field (replaces Edge's faint
+  // black reveal icon, and gives phone users a show-password toggle too).
+  (function(){
+    const eyeOpen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 1 0 4.2 4.2"/><path d="M9.9 5.1A9.6 9.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7a9.5 9.5 0 0 0 3.8-.8"/></svg>';
+    document.querySelectorAll('input[type=password]').forEach(function(inp){
+      if(inp.closest('.pw-wrap')) return;
+      const wrap=document.createElement('span'); wrap.className='pw-wrap';
+      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+      const btn=document.createElement('button'); btn.type='button'; btn.className='pw-eye'; btn.setAttribute('aria-label','Show password'); btn.innerHTML=eyeOpen;
+      btn.addEventListener('click',function(){ const show=inp.type==='password'; inp.type=show?'text':'password'; btn.innerHTML=show?eyeOff:eyeOpen; btn.setAttribute('aria-label',show?'Hide password':'Show password'); inp.focus(); });
+      wrap.appendChild(btn);
+    });
+  })();
   { const pa=$("#payAgree"); if(pa) pa.addEventListener("change",()=>{ const b=$("#subBtn"); if(b) b.disabled=!pa.checked; }); }
   $("#subBtn").addEventListener("click",startCheckout);
   $("#trialBarGo").addEventListener("click",startCheckout);
