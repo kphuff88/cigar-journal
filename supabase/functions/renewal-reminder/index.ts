@@ -42,8 +42,12 @@ Deno.serve(async (req) => {
   const stripeH = { Authorization: "Bearer " + STRIPE };
   const svc = { apikey: SRV, Authorization: "Bearer " + SRV };
 
+  // Normally looks WINDOW_DAYS ahead. A POST body of {"days": N} widens it
+  // (handy for testing, so you can catch a subscription that renews later).
+  const bodyIn = await req.json().catch(() => ({}));
+  const windowDays = Math.min(Math.max(Number(bodyIn && bodyIn.days) || WINDOW_DAYS, 1), 500);
   const now = Math.floor(Date.now() / 1000);
-  const lte = now + WINDOW_DAYS * 86400;
+  const lte = now + windowDays * 86400;
 
   // Active subscriptions renewing within the window (customer expanded for the email).
   const url = `https://api.stripe.com/v1/subscriptions?status=active&limit=100` +
