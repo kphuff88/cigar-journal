@@ -428,6 +428,8 @@
   .gate .err{color:#f0a08c;background:#5a241c66;border:1px solid #8a3a2c;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-bottom:14px;display:none}
   .gate .err.show{display:block}
   .gate .fine{color:var(--faint);font-size:12px;line-height:1.5;margin-top:22px;text-align:center}
+  #captchaBox{display:flex;justify-content:center;margin:2px 0 14px}
+  #captchaBox:empty{display:none;margin:0}
   .setup-note{color:#e7c074;background:#3a2a1366;border:1px solid var(--gold-dim);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.5;margin-bottom:16px;display:none}
   .setup-note.show{display:block}
 
@@ -600,6 +602,7 @@
     </div>
 
     <p class="fine" id="forgotRow" style="margin:8px 0 16px"><a href="#" id="forgotLink" style="color:var(--accent-text)">Forgot your password?</a></p>
+    <div id="captchaBox"></div>
     <button class="go" id="authGo">Log in</button>
     <p class="fine" id="gateFine">Your email and password are stored securely by your Supabase backend. Photos and ratings are saved to your private cloud space.</p>
     <p class="fine">By continuing you agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span> and confirm you're of legal smoking age (21+). © Kevin Huffman LLC</p>
@@ -1319,6 +1322,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
 (function(){
   "use strict";
@@ -1335,7 +1339,41 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.02-144";
+  const APP_VERSION = "2026.12.02-145";
+
+  // ---- Bot protection (Cloudflare Turnstile) -------------------------------
+  // Paste your Turnstile SITE key between the quotes below (it's public/safe).
+  // Until it's set, no widget shows and sign-in works normally — so this stays
+  // dormant until you: (1) create a free Turnstile widget, (2) put the site key
+  // here, (3) add the SECRET key in Supabase → Authentication → Attack
+  // Protection and turn CAPTCHA on (provider: Turnstile).
+  const TURNSTILE_SITE_KEY = "";
+  let turnstileWidgetId = null, captchaToken = "";
+  function renderCaptcha(tries){
+    if(!TURNSTILE_SITE_KEY || turnstileWidgetId!==null) return;
+    if(!window.turnstile || !document.getElementById("captchaBox")){
+      if((tries||0) < 40) setTimeout(()=>renderCaptcha((tries||0)+1), 150);
+      return;
+    }
+    try{
+      turnstileWidgetId = window.turnstile.render("#captchaBox", {
+        sitekey: TURNSTILE_SITE_KEY, theme:"dark",
+        callback:(t)=>{ captchaToken = t; },
+        "error-callback":()=>{ captchaToken = ""; },
+        "expired-callback":()=>{ captchaToken = ""; }
+      });
+    }catch(e){}
+  }
+  function getCaptchaToken(){
+    if(turnstileWidgetId===null) return undefined;
+    try{ return window.turnstile.getResponse(turnstileWidgetId) || captchaToken || undefined; }
+    catch(e){ return captchaToken || undefined; }
+  }
+  function resetCaptcha(){
+    try{ if(turnstileWidgetId!==null && window.turnstile) window.turnstile.reset(turnstileWidgetId); }catch(e){}
+    captchaToken = "";
+  }
+  renderCaptcha();
 
   /* ---- Phone vs. computer (Share works on phones/tablets, not desktops) ---- */
   const IS_MOBILE = (function(){
@@ -1570,7 +1608,10 @@
     try{
       const email = u.toLowerCase();
       if(authMode==="signup"){
-        const { data, error } = await sb.auth.signUp({ email, password:p, options:{ data:{ username:u.split("@")[0] } } });
+        const token = getCaptchaToken();
+        const signUpOpts = { data:{ username:u.split("@")[0] } };
+        if(token) signUpOpts.captchaToken = token;
+        const { data, error } = await sb.auth.signUp({ email, password:p, options: signUpOpts });
         if(error) throw error;
         if(!data.session){
           // Email confirmation is still ON for this project — sign-in blocked.
@@ -1579,7 +1620,8 @@
           return;
         }
       }else{
-        const { error } = await sb.auth.signInWithPassword({ email, password:p });
+        const token = getCaptchaToken();
+        const { error } = await sb.auth.signInWithPassword({ email, password:p, options: token ? { captchaToken: token } : undefined });
         if(error) throw error;
       }
       // session established via onAuthStateChange
@@ -1587,8 +1629,10 @@
       const m=(err&&err.message)||"Something went wrong.";
       if(/already registered|already exists/i.test(m)) showErr("That email is already registered. Try logging in instead.");
       else if(/invalid login credentials/i.test(m)) showErr("Wrong email or password.");
+      else if(/captcha/i.test(m)) showErr("Please complete the verification just above the button, then try again.");
       else showErr(m);
     }finally{
+      resetCaptcha();
       btn.disabled=false; btn.textContent = authMode==="login"?"Log in":"Create account";
     }
   }
@@ -1694,10 +1738,16 @@
     if(!sb){ showErr("Couldn't reach the backend. Try again."); return; }
     try{
       const redirectTo = location.origin + location.pathname;
-      const { error } = await sb.auth.resetPasswordForEmail(u, { redirectTo });
+      const token = getCaptchaToken();
+      const resetOpts = { redirectTo };
+      if(token) resetOpts.captchaToken = token;
+      const { error } = await sb.auth.resetPasswordForEmail(u, resetOpts);
       if(error) throw error;
       showSetupNote("Check your email — we sent a link to reset your password. Open it on this device to set a new one.");
-    }catch(e){ showErr((e&&e.message)||"Couldn't send the reset email."); }
+    }catch(e){
+      const m=(e&&e.message)||"Couldn't send the reset email.";
+      showErr(/captcha/i.test(m) ? "Please complete the verification on the login screen, then try again." : m);
+    }finally{ resetCaptcha(); }
   }
 
   async function deleteAccount(){
