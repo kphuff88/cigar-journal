@@ -21,6 +21,13 @@ const CORS = {
 
 const SITE_FALLBACK = "https://huffmanscigarlog.com/";
 
+// What the subscriber agreed to (the paywall auto-renewal disclosure + consent
+// checkbox). Logged server-side for the record California's Automatic Renewal
+// Law expects. Bump the version if the paywall wording changes.
+const CONSENT_VERSION = "paywall-2026.12.02-144";
+const CONSENT_TEXT =
+  "Huffman's Cigar Log is a $4.99/year subscription that renews automatically each year at $4.99 (plus any applicable sales tax) until you cancel. Cancel anytime from Menu → Account → Manage billing; access continues through the end of the paid year.";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
@@ -34,6 +41,30 @@ Deno.serve(async (req) => {
 
     const user = await getUser(req);
     if (!user) return json({ error: "You need to be signed in." }, 401);
+
+    // Record the subscriber's auto-renewal consent (reaching here means the
+    // consent box was ticked). Best effort — never blocks checkout.
+    try {
+      const SB = Deno.env.get("SUPABASE_URL");
+      const SRV = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (SB && SRV) {
+        await fetch(`${SB}/rest/v1/consent_log`, {
+          method: "POST",
+          headers: {
+            apikey: SRV,
+            Authorization: "Bearer " + SRV,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            user_id: user.id,
+            email: user.email,
+            consent_version: CONSENT_VERSION,
+            consent_text: CONSENT_TEXT,
+          }),
+        });
+      }
+    } catch (_) { /* logging must never stop a purchase */ }
 
     const body = await req.json().catch(() => ({}));
     const base = sanitizeBase(body && body.returnTo);
