@@ -1339,7 +1339,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.02-145";
+  const APP_VERSION = "2026.12.02-146";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -1347,7 +1347,7 @@
   // dormant until you: (1) create a free Turnstile widget, (2) put the site key
   // here, (3) add the SECRET key in Supabase → Authentication → Attack
   // Protection and turn CAPTCHA on (provider: Turnstile).
-  const TURNSTILE_SITE_KEY = "";
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAGdMh6tLJPwbbjMa";
   let turnstileWidgetId = null, captchaToken = "";
   function renderCaptcha(tries){
     if(!TURNSTILE_SITE_KEY || turnstileWidgetId!==null) return;
