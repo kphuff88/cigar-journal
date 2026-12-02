@@ -422,6 +422,11 @@
   .gate input:focus{outline:2px solid var(--gold-dim)}
   .gate .keep-row{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14px;color:var(--muted);font-weight:500;cursor:pointer;text-align:left}
   .gate .keep-row input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--accent-text);cursor:pointer}
+  /* Required sign-up checkboxes: red until ticked, normal once checked. */
+  .gate .keep-row.req{color:#f0877a}
+  .gate .keep-row.req.done{color:var(--muted)}
+  .gate .keep-row.req input{outline:2px solid #f0877a;outline-offset:2px;border-radius:4px;accent-color:#f0877a}
+  .gate .keep-row.req.done input{outline:none;accent-color:var(--accent-text)}
   .gate .go{width:100%;padding:15px;border:none;border-radius:12px;font-size:16px;font-weight:700;background:linear-gradient(180deg,var(--gold-soft) 0%,var(--gold-dim) 100%);color:var(--ink);cursor:pointer}
   .gate .go:disabled{opacity:.6}
   .gate .go:active{filter:brightness(.95)}
@@ -597,8 +602,8 @@
 
     <label class="keep-row"><input type="checkbox" id="keepLogged" checked> Keep me logged in</label>
     <div id="agreeRows" style="display:none">
-      <label class="keep-row" style="align-items:flex-start"><input type="checkbox" id="agreeLegal"> <span>I agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span></span></label>
-      <label class="keep-row" style="align-items:flex-start"><input type="checkbox" id="agreeAge"> <span>I am at least 21 years of age</span></label>
+      <label class="keep-row req" style="align-items:flex-start"><input type="checkbox" id="agreeLegal"> <span>I agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span></span></label>
+      <label class="keep-row req" style="align-items:flex-start"><input type="checkbox" id="agreeAge"> <span>I am at least 21 years of age</span></label>
     </div>
 
     <p class="fine" id="forgotRow" style="margin:8px 0 16px"><a href="#" id="forgotLink" style="color:var(--accent-text)">Forgot your password?</a></p>
@@ -1339,7 +1344,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.02-146";
+  const APP_VERSION = "2026.12.02-147";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -3187,6 +3192,11 @@
     });
   })();
   { const pa=$("#payAgree"); if(pa) pa.addEventListener("change",()=>{ const b=$("#subBtn"); if(b) b.disabled=!pa.checked; }); }
+
+  // Sign-up required checkboxes: red while unchecked, normal once ticked.
+  { const syncReq=()=>{ for(const id of ["agreeLegal","agreeAge"]){ const cb=$("#"+id); if(cb){ const l=cb.closest("label"); if(l) l.classList.toggle("done", cb.checked); } } };
+    ["agreeLegal","agreeAge"].forEach(id=>{ const cb=$("#"+id); if(cb) cb.addEventListener("change", syncReq); });
+    syncReq(); }
   $("#subBtn").addEventListener("click",startCheckout);
   $("#trialBarGo").addEventListener("click",startCheckout);
   $("#payRetryBtn").addEventListener("click",()=>{ if(session) enterApp(session); });
