@@ -48,6 +48,10 @@ Deno.serve(async (req) => {
     form.set("customer_email", user.email);
     form.set("subscription_data[metadata][user_id]", user.id);
     form.set("allow_promotion_codes", "true");
+    // Let Stripe Tax add sales tax (PA only, per your tax registrations) and
+    // collect the billing address it needs to figure out the rate.
+    form.set("automatic_tax[enabled]", "true");
+    form.set("billing_address_collection", "required");
 
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
