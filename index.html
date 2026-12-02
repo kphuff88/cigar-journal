@@ -207,6 +207,7 @@
   .confirm-leave.open{display:flex}
   .confirm-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;max-width:360px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 50px #000c}
   /* Terms & Privacy "scroll to accept" popup (shown on Create account). */
+  #termsAcceptOverlay{z-index:70} /* above the login gate (z-index 60) */
   .terms-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;width:calc(100% - 32px);max-width:460px;margin:24px auto;padding:20px 18px;box-shadow:0 20px 50px #000c;display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
   .terms-card h2{margin:0 0 4px;font-size:20px;color:var(--text);text-align:center}
   .terms-card .terms-sub{margin:0 0 12px;font-size:13px;color:var(--muted);text-align:center}
@@ -1362,7 +1363,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.02-149";
+  const APP_VERSION = "2026.12.02-150";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
