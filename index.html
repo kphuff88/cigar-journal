@@ -1362,7 +1362,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-155";
+  const APP_VERSION = "2026.12.03-156";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -1827,6 +1827,8 @@
       if(res.error) throw res.error;
       $("#recoverOverlay").classList.remove("open");
       toast("Password set — you're signed in.");
+      // Fire-and-forget security notice ("your password was changed").
+      try{ sb.functions.invoke("notify-password-change").catch(()=>{}); }catch(_){}
       if(session) onSession(session);
     }catch(e){ setErr("#recErr",(e&&e.message)||"Couldn't set the password. The link may have expired — request a new one."); btn.disabled=false; btn.textContent=lbl; }
   }
