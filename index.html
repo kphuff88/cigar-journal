@@ -44,7 +44,7 @@
       if(p){ try{ localStorage.setItem("cigar_theme", p); }catch(e){} }
       var t = p || (function(){ try{ return localStorage.getItem("cigar_theme"); }catch(e){ return ""; } })() || "";
       if(t && t!=="brown"){ document.documentElement.setAttribute("data-theme", t); }
-      var barColors = { brown:"#1f140d", blue:"#0e1522", purple:"#17101f", red:"#1d1010", green:"#0e1a12" };
+      var barColors = { brown:"#1f140d", blue:"#0e1522", purple:"#17101f", red:"#1d1010", green:"#0e1a12", light:"#faf6ef" };
       var m = document.getElementById("themeColorMeta") || document.querySelector('meta[name=theme-color]');
       if(m && barColors[t]) m.setAttribute("content", barColors[t]);
     }catch(e){}
@@ -108,6 +108,16 @@
     --danger:#e06a6a;
     --ink:#0c1c12; --field:#101f16; --bar:#101f16; --bg-top:#173f28; --thumb:#081a0f;
     --card-line:#cfe6d6;
+  }
+  /* ---- Theme: Light (white screens, brown accents) ---- */
+  :root[data-theme="light"]{
+    --bg:#faf6ef; --bg2:#f2e9db; --panel:#f6efe3; --panel2:#efe4d2;
+    --line:#c7a877; --line-soft:#d9c6a4;
+    --gold:#9a6b1f; --gold-dim:#b7872f; --gold-soft:#e6c37a;
+    --text:#3a2817; --muted:#6e5637; --faint:#937a57; --accent-text:#7a5518; --neon:#d9881f;
+    --danger:#c8583f;
+    --ink:#2b1a10; --field:#ffffff; --bar:#f1e7d6; --bg-top:#fffaf2; --thumb:#efe6d6;
+    --card-line:#dcccae;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -1158,7 +1168,7 @@
     <details class="help-sec">
       <summary><span class="help-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-.9.8-1.6 1.7-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg></span>Color Theme</summary>
       <div class="help-body">
-        <p>Prefer a different look? Open <b>⋮ menu → Color theme</b> and pick <b>Brown, Blue, Purple, Red,</b> or <b>Green</b>. The whole app recolors instantly and remembers your choice on that device.</p>
+        <p>Prefer a different look? Open <b>⋮ menu → Color theme</b> and pick <b>Brown, Blue, Purple, Red, Green,</b> or <b>Light</b>. The whole app recolors instantly and remembers your choice on that device.</p>
       </div>
     </details>
 
@@ -1202,6 +1212,7 @@
       <button class="theme-card" data-theme="purple"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#2e1d4a,#17101f)"><span class="tc-dot" style="background:linear-gradient(180deg,#b78ee8,#7a49b8)"></span></span><span class="tc-name">Purple</span><span class="tc-check">✓</span></button>
       <button class="theme-card" data-theme="red"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#4a1f1f,#1d1010)"><span class="tc-dot" style="background:linear-gradient(180deg,#ec8484,#b63a3a)"></span></span><span class="tc-name">Red</span><span class="tc-check">✓</span></button>
       <button class="theme-card" data-theme="green"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#173f28,#0e1a12)"><span class="tc-dot" style="background:linear-gradient(180deg,#78ca90,#2f8f4e)"></span></span><span class="tc-name">Green</span><span class="tc-check">✓</span></button>
+      <button class="theme-card" data-theme="light"><span class="tc-swatch" style="background:radial-gradient(120% 90% at 50% 0%,#fffaf2,#efe4d2)"><span class="tc-dot" style="background:linear-gradient(180deg,#c99a45,#8a6420)"></span></span><span class="tc-name">Light</span><span class="tc-check">✓</span></button>
     </div>
   </div>
 </div>
@@ -1367,7 +1378,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-160";
+  const APP_VERSION = "2026.12.03-161";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -3055,7 +3066,7 @@
     finally{ btn.disabled=false; btn.textContent="Send Message"; }
   }
   /* ---- Color theme ---- */
-  const THEME_BARS = { brown:"#1f140d", blue:"#0e1522", purple:"#17101f", red:"#1d1010", green:"#0e1a12" };
+  const THEME_BARS = { brown:"#1f140d", blue:"#0e1522", purple:"#17101f", red:"#1d1010", green:"#0e1a12", light:"#faf6ef" };
   function currentTheme(){ return document.documentElement.getAttribute("data-theme") || "brown"; }
   function applyTheme(name){
     name = name || "brown";
