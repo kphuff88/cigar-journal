@@ -1362,7 +1362,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-156";
+  const APP_VERSION = "2026.12.03-157";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -1817,10 +1817,21 @@
       // The recovery session can take a moment to settle after the email link
       // opens, so wait for it to be ready (up to ~3s) before saving — this stops
       // the first click from silently failing.
+      let live=null;
       for(let i=0;i<10;i++){
         const { data } = await sb.auth.getSession();
-        if(data && data.session) break;
+        if(data && data.session){ live=data.session; break; }
         await new Promise(r=>setTimeout(r,300));
+      }
+      // If the recovery session never lands in storage (common in an installed
+      // PWA), re-establish it from the tokens we captured when this screen
+      // opened (the PASSWORD_RECOVERY event) so the save still works instead of
+      // failing with "Auth session missing!".
+      if(!live && session && session.access_token && session.refresh_token){
+        try{
+          const { data } = await sb.auth.setSession({ access_token:session.access_token, refresh_token:session.refresh_token });
+          if(data && data.session) live=data.session;
+        }catch(_){}
       }
       let res = await sb.auth.updateUser({ password:p1 });
       if(res.error){ await new Promise(r=>setTimeout(r,600)); res = await sb.auth.updateUser({ password:p1 }); }
