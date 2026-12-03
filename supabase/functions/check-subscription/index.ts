@@ -41,16 +41,24 @@ Deno.serve(async (req) => {
     let active = false;
     let periodEnd: number | null = null;
 
+    // Statuses that should KEEP access: active, in trial, or past_due (a
+    // renewal payment failed and Stripe is still retrying — don't lock the
+    // member out mid-retry). canceled/unpaid/incomplete do NOT keep access.
+    const KEEP = new Set(["active", "trialing", "past_due"]);
+
     for (const c of (cust.data || [])) {
       const sr = await fetch(
-        "https://api.stripe.com/v1/subscriptions?limit=3&status=active&customer=" + c.id,
+        "https://api.stripe.com/v1/subscriptions?limit=10&status=all&customer=" + c.id,
         { headers: h },
       );
       const subs = await sr.json();
       if (sr.ok && subs.data && subs.data.length) {
-        active = true;
-        periodEnd = subs.data[0].current_period_end || null;
-        break;
+        const good = subs.data.find((s: { status?: string }) => KEEP.has(s.status || ""));
+        if (good) {
+          active = true;
+          periodEnd = good.current_period_end || null;
+          break;
+        }
       }
     }
 

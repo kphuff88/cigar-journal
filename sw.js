@@ -50,7 +50,7 @@ self.addEventListener("notificationclick", (event) => {
   const url = (event.notification.data && event.notification.data.url) || "./";
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of all) { if (c.url.includes("cigar-journal")) { try { return c.focus(); } catch (e) { /* ignore */ } } }
+    for (const c of all) { if (c.url.startsWith(self.location.origin)) { try { return c.focus(); } catch (e) { /* ignore */ } } }
     if (self.clients.openWindow) return self.clients.openWindow(url);
   })());
 });
