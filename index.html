@@ -1362,7 +1362,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-158";
+  const APP_VERSION = "2026.12.03-159";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -2526,7 +2526,7 @@
   }
   async function shareCigar(){
     const c=cigars.find(x=>x.id===editingId); if(!c) return;
-    if(!IS_MOBILE){ toast("Send not available on a computer — open Cigar Log on your phone to share.", true); return; }
+    if(!IS_MOBILE){ toast("Sharing isn't available on a computer — open Cigar Log on your phone to share a cigar.", true); return; }
     const { title, text } = cigarSummary(c);
     let files=[];
     try{
@@ -2635,7 +2635,7 @@
   }
   async function shareShop(id){
     const s=shops.find(x=>x.id===id); if(!s) return;
-    if(!IS_MOBILE){ toast("Send not available on a computer — open Cigar Log on your phone to share.", true); return; }
+    if(!IS_MOBILE){ toast("Sharing isn't available on a computer — open Cigar Log on your phone to share a shop.", true); return; }
     const addr=[s.address,s.city].filter(Boolean).join(", ");
     const url=mapsUrl(s);
     const lines=[s.name];
