@@ -606,7 +606,7 @@
     <label for="authUser">Email address</label>
     <input id="authUser" type="email" placeholder="you@example.com" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email">
     <label for="authPass">Password</label>
-    <input id="authPass" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+    <input id="authPass" type="password" placeholder="At least 8 characters" autocomplete="current-password">
 
     <label class="keep-row"><input type="checkbox" id="keepLogged" checked> Keep me logged in</label>
     <div id="agreeRows" style="display:none">
@@ -656,7 +656,7 @@
     <p class="sub">Choose a new password for your account, then you'll be signed in.</p>
     <div class="err" id="recErr"></div>
     <label for="recPass1">New password</label>
-    <input id="recPass1" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+    <input id="recPass1" type="password" autocomplete="new-password" placeholder="At least 8 characters">
     <label for="recPass2">Confirm new password</label>
     <input id="recPass2" type="password" autocomplete="new-password" placeholder="Re-enter it">
     <button class="go" id="recGo">Save new password</button>
@@ -1228,7 +1228,7 @@
 
     <div style="margin:4px 0 24px">
       <p style="font-weight:800;margin:0 0 8px">Change password</p>
-      <div class="field"><label>New password</label><input id="acctPass1" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+      <div class="field"><label>New password</label><input id="acctPass1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
       <div class="field"><label>Confirm new password</label><input id="acctPass2" type="password" autocomplete="new-password" placeholder="Re-enter it"></div>
       <div class="err" id="acctPassErr"></div>
       <button class="save-btn" id="acctPassBtn">Update password</button>
@@ -1362,7 +1362,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-157";
+  const APP_VERSION = "2026.12.03-158";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -1603,7 +1603,7 @@
     $("#tabSignup").classList.toggle("active", mode==="signup");
     $("#authGo").textContent = mode==="login" ? "Log in" : "Create account";
     $("#authPass").setAttribute("autocomplete", mode==="login" ? "current-password" : "new-password");
-    $("#authPass").placeholder = mode==="login" ? "Your password" : "At least 6 characters";
+    $("#authPass").placeholder = mode==="login" ? "Your password" : "At least 8 characters";
     { const rows=$("#agreeRows"); if(rows) rows.style.display = mode==="signup" ? "block" : "none";
       const a=$("#agreeLegal"), b=$("#agreeAge");
       if(b){ b.checked=false; const bl=b.closest("label"); if(bl) bl.classList.remove("done"); }
@@ -1622,7 +1622,7 @@
     const p = $("#authPass").value;
     showErr(""); showSetupNote("");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)){ showErr("Enter a valid email address (e.g. you@example.com)."); return; }
-    if(p.length<6){ showErr("Password must be at least 6 characters."); return; }
+    if(p.length<8){ showErr("Password must be at least 8 characters."); return; }
     if(authMode==="signup"){
       if(!$("#agreeLegal").checked){ showErr("Please agree to the Terms & Privacy Policy to create an account."); return; }
       if(!$("#agreeAge").checked){ showErr("Please confirm you are at least 21 years of age."); return; }
@@ -1729,7 +1729,7 @@
   async function changePassword(){
     const p1=$("#acctPass1").value, p2=$("#acctPass2").value;
     setErr("#acctPassErr","");
-    if(p1.length<6){ setErr("#acctPassErr","Password must be at least 6 characters."); return; }
+    if(p1.length<8){ setErr("#acctPassErr","Password must be at least 8 characters."); return; }
     if(p1!==p2){ setErr("#acctPassErr","The two passwords don't match."); return; }
     if(!sb){ setErr("#acctPassErr","Couldn't reach the backend. Try again."); return; }
     const btn=$("#acctPassBtn"); btn.disabled=true; const lbl=btn.textContent; btn.textContent="Updating…";
@@ -1809,7 +1809,7 @@
   async function doRecovery(){
     const p1=$("#recPass1").value, p2=$("#recPass2").value;
     setErr("#recErr","");
-    if(p1.length<6){ setErr("#recErr","Password must be at least 6 characters."); return; }
+    if(p1.length<8){ setErr("#recErr","Password must be at least 8 characters."); return; }
     if(p1!==p2){ setErr("#recErr","The two passwords don't match."); return; }
     if(!sb){ setErr("#recErr","Couldn't reach the backend. Try again."); return; }
     const btn=$("#recGo"); btn.disabled=true; const lbl=btn.textContent; btn.textContent="Saving…";
