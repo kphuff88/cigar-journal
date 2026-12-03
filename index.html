@@ -410,6 +410,9 @@
   .menu-pop hr{border:none;border-top:1px solid var(--line);margin:4px 2px}
   .menu-user{font-size:12.5px;color:var(--faint);padding:8px 12px 10px;line-height:1.4}
   .menu-ver{font-size:11px;color:var(--faint);opacity:.75;padding:8px 12px 4px;text-align:center}
+  .beta-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--btn-ink);background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));vertical-align:middle}
+  header .beta-badge{margin-left:8px;transform:translateY(-1px)}
+  .beta-gate{text-align:center;margin:-2px 0 12px}
   .menu-user b{color:var(--accent-text);font-weight:700}
 
   .admin-stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
@@ -568,6 +571,7 @@
   <div class="brandmark">
     <img class="mark" src="icon-app.svg?v=65" alt="Cigar Log">
     <h1><span class="owner">Huffman's</span><span class="brandname">Cigar Log</span></h1>
+    <span class="beta-badge">Beta</span>
   </div>
   <div class="tools">
     <button class="add-btn-top" id="addBtn" aria-label="Add cigar" title="Add cigar">Add</button>
@@ -641,6 +645,7 @@
   <div class="gate-card">
     <img class="gate-mark" src="icon-app.svg?v=65" alt="Cigar Log">
     <h2 id="gateHead"><span class="owner">Huffman's</span><span class="brandname">Cigar Log</span></h2>
+    <div class="beta-gate"><span class="beta-badge">Beta</span></div>
     <p class="sub">Create an account or log in. Your cigars sync across every device you sign in on.</p>
 
     <div class="tabs">
@@ -1414,7 +1419,10 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-174";
+  const APP_VERSION = "2026.12.03-175";
+  // Friendly release label shown to users (the BETA badge comes off and this
+  // becomes "v1.0.0" at launch). APP_VERSION above stays the internal build.
+  const RELEASE_LABEL = "v1.0.0 Beta";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -3613,7 +3621,7 @@
     sb.auth.onAuthStateChange((e,s)=>{ if(e==="PASSWORD_RECOVERY"){ session=s; showRecovery(); return; } onSession(s); });
     try{ const { data } = await sb.auth.getSession(); onSession(data.session); }catch(e){ onSession(null); }
     if(isiOS) maybeShowInstallBar("ios");
-    const mv=$("#menuVer"); if(mv) mv.textContent = "Version " + APP_VERSION;
+    const mv=$("#menuVer"); if(mv) mv.textContent = RELEASE_LABEL + " · build " + APP_VERSION;
     startUpdateWatch();
     loadOptions();
     hideSplash();
