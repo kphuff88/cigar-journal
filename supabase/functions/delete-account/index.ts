@@ -4,9 +4,11 @@
 // Lets a signed-in user permanently delete their OWN account and data:
 //   - cancels any active Stripe subscription (so they stop being billed)
 //   - their band photos in the "photos" storage bucket (under {uid}/)
-//   - their rows in cigars, wishlist, comps
-//   - their auth user (messages they sent keep, but get un-linked)
+//   - their rows in cigars, wishlist, comps, feedback (contact messages)
+//   - their auth user (this closes the account)
 // Shared data (the shop directory, the cigar reference DB) is left alone.
+// NOTE: feedback is deleted explicitly here BEFORE the auth user, so the
+// deletion can't be blocked by the feedback.user_id not-null/set-null setup.
 // Afterward it emails a "your account was deleted" confirmation.
 //
 // Uses the SERVICE ROLE key (a Supabase secret) to do the deletions, so
@@ -96,8 +98,10 @@ Deno.serve(async (req) => {
       }
     } catch (_) { /* best-effort; continue */ }
 
-    // 2) Delete the user's own rows (service role bypasses RLS).
-    for (const table of ["cigars", "wishlist", "comps"]) {
+    // 2) Delete the user's own rows (service role bypasses RLS). feedback is
+    //    included here so it's gone before we delete the auth user — otherwise
+    //    its not-null/on-delete-set-null column would abort the deletion.
+    for (const table of ["cigars", "wishlist", "comps", "feedback"]) {
       try {
         await fetch(`${SB}/rest/v1/${table}?user_id=eq.${uid}`, {
           method: "DELETE",
