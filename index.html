@@ -126,20 +126,20 @@
   :root[data-theme="lightblue"]{
     --bg:#f3f8fd; --bg2:#e7f0fa; --panel:#eef5fc; --panel2:#e1ecf8;
     --line:#9ec3e8; --line-soft:#c3d9ef;
-    --gold:#2f6fb7; --gold-dim:#2f6fb7; --gold-soft:#a6d0ff;
+    --gold:#2f6fb7; --gold-dim:#1f5aa0; --gold-soft:#3a80c8;
     --text:#13293d; --muted:#3f5d7b; --faint:#718ba6; --accent-text:#235d99; --neon:#1f8fd6;
     --danger:#c8583f;
-    --ink:#0c1a2b; --field:#ffffff; --bar:#e8f1fb; --bg-top:#fbfdff; --thumb:#e4edf7;
+    --ink:#0c1a2b; --btn-ink:#ffffff; --field:#ffffff; --bar:#e8f1fb; --bg-top:#fbfdff; --thumb:#e4edf7;
     --card-line:#cfe0f2;
   }
   /* ---- Theme: Light Red (white screens, red accents) ---- */
   :root[data-theme="lightred"]{
     --bg:#fdf4f3; --bg2:#fae7e6; --panel:#fcefee; --panel2:#f7e1e0;
     --line:#e8a3a3; --line-soft:#efc3c3;
-    --gold:#b63a3a; --gold-dim:#b63a3a; --gold-soft:#f0a3a3;
+    --gold:#b63a3a; --gold-dim:#9e2a2a; --gold-soft:#c0453f;
     --text:#3d1515; --muted:#7a3d3d; --faint:#a67171; --accent-text:#992323; --neon:#d61f4a;
     --danger:#c25a1f;
-    --ink:#2b0f0f; --field:#ffffff; --bar:#fae9e8; --bg-top:#fffafa; --thumb:#f5e4e3;
+    --ink:#2b0f0f; --btn-ink:#ffffff; --field:#ffffff; --bar:#fae9e8; --bg-top:#fffafa; --thumb:#f5e4e3;
     --card-line:#f0d2d2;
   }
   /* ---- Theme: Light Gray (white screens, gray accents) ---- */
@@ -1414,7 +1414,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-167";
+  const APP_VERSION = "2026.12.03-168";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
