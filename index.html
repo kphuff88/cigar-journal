@@ -1414,7 +1414,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-173";
+  const APP_VERSION = "2026.12.03-174";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -1701,6 +1701,8 @@
           setAuthMode("login");
           return;
         }
+        // Send a friendly welcome email (best-effort; never blocks sign-in).
+        try{ sb.functions.invoke("welcome-email").catch(()=>{}); }catch(_){}
       }else{
         const token = getCaptchaToken();
         const { error } = await sb.auth.signInWithPassword({ email, password:p, options: token ? { captchaToken: token } : undefined });
