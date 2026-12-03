@@ -208,9 +208,9 @@
   .confirm-box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;max-width:360px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 50px #000c}
   /* Terms & Privacy "scroll to accept" popup (shown on Create account). */
   #termsAcceptOverlay{z-index:70} /* above the login gate (z-index 60) */
-  .terms-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;width:calc(100% - 32px);max-width:460px;margin:24px auto;padding:20px 18px;box-shadow:0 20px 50px #000c;display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
-  .terms-card h2{margin:0 0 4px;font-size:20px;color:var(--text);text-align:center}
-  .terms-card .terms-sub{margin:0 0 12px;font-size:13px;color:var(--muted);text-align:center}
+  .terms-card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;width:calc(100% - 24px);max-width:460px;margin:12px auto;padding:16px 16px;box-shadow:0 20px 50px #000c;display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+  .terms-card h2{margin:0 0 6px;font-size:20px;color:var(--text);text-align:center}
+  .terms-card .terms-note{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--ink);text-align:center;background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));border-radius:10px;padding:9px 10px}
   #termsAcceptBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;text-align:left;background:var(--panel)}
   #termsAcceptBody summary{pointer-events:none;list-style:none}
   #termsAcceptBody summary::-webkit-details-marker{display:none}
@@ -1336,7 +1336,7 @@
 <div class="overlay" id="termsAcceptOverlay">
   <div class="terms-card">
     <h2>Terms &amp; Privacy Policy</h2>
-    <p class="terms-sub">Please scroll to the bottom to accept and create your account.</p>
+    <p class="terms-note">Scroll to the bottom, then tap Accept 👇</p>
     <div id="termsAcceptBody"></div>
     <button class="go" id="termsAcceptBtn" disabled>Scroll down to accept</button>
     <button class="link-btn muted" id="termsAcceptCancel" style="margin-top:8px">Not now</button>
@@ -1363,7 +1363,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.02-150";
+  const APP_VERSION = "2026.12.03-151";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
