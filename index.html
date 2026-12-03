@@ -662,9 +662,9 @@
       <label class="keep-row req" style="align-items:flex-start"><input type="checkbox" id="agreeAge"> <span>I am at least 21 years of age</span></label>
     </div>
 
-    <p class="fine" id="forgotRow" style="margin:8px 0 16px"><a href="#" id="forgotLink" style="color:var(--accent-text)">Forgot your password?</a></p>
-    <div id="captchaBox"></div>
     <button class="go" id="authGo">Log in</button>
+    <p class="fine" id="forgotRow" style="margin:14px 0 8px"><a href="#" id="forgotLink" style="color:var(--accent-text)">Forgot your password?</a></p>
+    <div id="captchaBox"></div>
     <p class="fine" id="gateFine">Your email and password are stored securely by your Supabase backend. Photos and ratings are saved to your private cloud space.</p>
     <p class="fine">By continuing you agree to the <span class="open-legal" style="text-decoration:underline;cursor:pointer">Terms &amp; Privacy Policy</span> and confirm you're of legal smoking age (21+). © Kevin Huffman LLC</p>
   </div>
@@ -1414,7 +1414,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-171";
+  const APP_VERSION = "2026.12.03-172";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -1711,7 +1711,7 @@
       const m=(err&&err.message)||"Something went wrong.";
       if(/already registered|already exists/i.test(m)) showErr("That email is already registered. Try logging in instead.");
       else if(/invalid login credentials/i.test(m)) showErr("Wrong email or password.");
-      else if(/captcha/i.test(m)) showErr("Please complete the verification just above the button, then try again.");
+      else if(/captcha/i.test(m)) showErr("Please complete the verification below the Log in button, then try again.");
       else showErr(m);
     }finally{
       resetCaptcha();
