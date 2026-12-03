@@ -1362,7 +1362,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.03-154";
+  const APP_VERSION = "2026.12.03-155";
 
   // ---- Bot protection (Cloudflare Turnstile) -------------------------------
   // Paste your Turnstile SITE key between the quotes below (it's public/safe).
@@ -1738,6 +1738,8 @@
       if(error) throw error;
       $("#acctPass1").value=""; $("#acctPass2").value="";
       toast("Password updated.");
+      // Fire-and-forget security notice ("your password was changed").
+      try{ sb.functions.invoke("notify-password-change").catch(()=>{}); }catch(_){}
     }catch(e){ setErr("#acctPassErr", (e&&e.message)||"Couldn't update password."); }
     finally{ btn.disabled=false; btn.textContent=lbl; }
   }
