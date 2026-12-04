@@ -1416,7 +1416,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.04-176";
+  const APP_VERSION = "2026.12.04-177";
   // Friendly release label shown to users (the BETA badge comes off and this
   // becomes "v1.0.0" at launch). APP_VERSION above stays the internal build.
   const RELEASE_LABEL = "v1.0.0 Beta";
@@ -2472,7 +2472,7 @@
         crop={which,img,iw:img.naturalWidth,ih:img.naturalHeight,D,base,z:1,tx:0,ty:0,pointers:new Map(),lastDist:0,prev:null};
         const frame=$("#cropFrame"); frame.style.width=D+"px"; frame.style.height=D+"px";
         $("#cropImg").src=img.src;
-        $("#cropTitle").textContent = which==="band" ? "Frame the band" : "Frame the cigar";
+        $("#cropTitle").textContent = which==="band" ? "Frame the band" : which==="shop" ? "Frame the photo" : "Frame the cigar";
         $("#cropZoom").value=1;
         centerCrop(); applyCrop();
         $("#cropOverlay").classList.add("open");
@@ -2504,7 +2504,14 @@
     const btn=$("#cropDone"); btn.disabled=true; btn.textContent="Working…";
     try{
       const blob=await renderSquare(crop.img,sx,sy,sSize);
-      photoBand={blob}; paintSlot("slotBand","Band",photoBand,"band");
+      if(crop.which==="shop"){
+        shopPhotoBlob=blob; shopPhotoCleared=false;
+        if(shopPhotoPreviewUrl){ try{ URL.revokeObjectURL(shopPhotoPreviewUrl); }catch(e){} }
+        shopPhotoPreviewUrl=URL.createObjectURL(blob);
+        setShopPhotoPreview(shopPhotoPreviewUrl);
+      }else{
+        photoBand={blob}; paintSlot("slotBand","Band",photoBand,"band");
+      }
       closeCropper(); toast("Photo added");
     }catch(e){ toast("Couldn't process photo"); }
     finally{ btn.disabled=false; btn.textContent="Use photo"; }
@@ -2758,15 +2765,11 @@
     if(url){ img.src=url; pick.classList.add("has-photo"); rm.style.display="inline-block"; }
     else { img.removeAttribute("src"); pick.classList.remove("has-photo"); rm.style.display="none"; }
   }
-  async function onShopPhotoPicked(file){
+  function onShopPhotoPicked(file){
     if(!file) return;
-    try{
-      const blob=await processImage(file);
-      shopPhotoBlob=blob; shopPhotoCleared=false;
-      if(shopPhotoPreviewUrl){ try{ URL.revokeObjectURL(shopPhotoPreviewUrl); }catch(e){} }
-      shopPhotoPreviewUrl=URL.createObjectURL(blob);
-      setShopPhotoPreview(shopPhotoPreviewUrl);
-    }catch(e){ toast("Couldn't read that photo — try another"); }
+    // Open the same drag-to-pan / zoom cropper used for cigar photos so the
+    // user can frame the shot instead of it being force-cropped to center.
+    openCropper("shop", file);
   }
   async function pasteShopPhotoFromClipboard(){
     if(!(navigator.clipboard && navigator.clipboard.read)){
