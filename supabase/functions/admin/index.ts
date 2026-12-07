@@ -238,16 +238,25 @@ async function listShops() {
 }
 async function updateShop(id: string, fields: Record<string, unknown>) {
   if (!id) return { error: "Missing id." };
-  const allowed = ["name", "address", "city", "notes", "lat", "lng", "photo_path"];
+  const allowed = ["name", "address", "city", "notes", "phone", "hours", "lat", "lng", "photo_path"];
   const patch: Record<string, unknown> = {};
   for (const k of allowed) if (k in fields) patch[k] = fields[k];
   if (!Object.keys(patch).length) return { error: "Nothing to update." };
   let r = await rest("shops?id=eq." + encodeURIComponent(id), {
     method: "PATCH", headers: { "Prefer": "return=minimal" }, body: JSON.stringify(patch),
   });
-  // If photo_path column isn't set up yet, retry without it so the rest still saves.
-  if (!r.ok && "photo_path" in patch) {
-    delete patch.photo_path;
+  // Newer optional columns (photo_path, phone, hours) may not exist in the DB
+  // yet. If a write fails because a column is missing, drop just that column and
+  // retry so the rest still saves.
+  const optional = ["photo_path", "phone", "hours"];
+  for (let i = 0; i < optional.length && !r.ok; i++) {
+    const msg = String(detail(r.data) || "");
+    if (!/does not exist|schema cache|column/i.test(msg)) break;
+    const col = optional.find((c) => c in patch && new RegExp("\\b" + c + "\\b", "i").test(msg))
+      || optional.find((c) => c in patch);
+    if (!col) break;
+    delete patch[col];
+    if (!Object.keys(patch).length) break;
     r = await rest("shops?id=eq." + encodeURIComponent(id), {
       method: "PATCH", headers: { "Prefer": "return=minimal" }, body: JSON.stringify(patch),
     });

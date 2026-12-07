@@ -529,6 +529,11 @@
   .shopd-name{font-size:24px;font-weight:700;color:var(--text)}
   .shopd-addr{font-size:15px;color:var(--muted);margin-top:4px}
   .shopd-dist{font-size:13.5px;color:var(--accent-text);font-weight:700;margin-top:6px}
+  .shopd-contact{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:9px}
+  .shopd-contact .sc-row{display:flex;gap:12px;font-size:15px;align-items:baseline}
+  .shopd-contact .sc-k{flex:0 0 52px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+  .shopd-contact .sc-v{color:var(--text);word-break:break-word;white-space:pre-wrap}
+  .shopd-contact a.sc-v{color:var(--accent-text);text-decoration:none;font-weight:600}
   .shopd-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
   .shopd-btn{display:inline-flex;align-items:center;background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));color:var(--btn-ink);border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
   .shopd-btn:active{transform:translateY(1px)}
@@ -1044,7 +1049,9 @@
     <div class="field"><label>Shop name</label><input id="s_name" placeholder="e.g. Ohio Cigar Co." autocomplete="off"></div>
     <div class="field"><label>Address</label><input id="s_address" placeholder="Street address" autocomplete="off"></div>
     <div class="field"><label>City / State</label><input id="s_city" placeholder="e.g. Columbus, OH" autocomplete="off"></div>
-    <div class="field"><label>Notes</label><textarea id="s_notes" placeholder="Lounge? Walk-in humidor? Hours? Great selection?"></textarea></div>
+    <div class="field"><label>Phone (optional)</label><input id="s_phone" type="tel" placeholder="e.g. (555) 123-4567" autocomplete="off" inputmode="tel"></div>
+    <div class="field"><label>Hours (optional)</label><input id="s_hours" placeholder="e.g. Mon–Sat 10a–8p, Sun 12–5p" autocomplete="off"></div>
+    <div class="field"><label>Notes</label><textarea id="s_notes" placeholder="Lounge? Walk-in humidor? Great selection?"></textarea></div>
     <div class="field"><label>Photo (optional)</label>
       <input type="file" id="s_photoInput" accept="image/*" hidden>
       <div class="shop-photo-pick" id="s_photoPick">
@@ -1416,7 +1423,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.04-178";
+  const APP_VERSION = "2026.12.06-179";
   // Friendly release label shown to users (the BETA badge comes off and this
   // becomes "v1.0.0" at launch). APP_VERSION above stays the internal build.
   const RELEASE_LABEL = "v1.0.0 Beta";
@@ -2728,6 +2735,8 @@
     const url=mapsUrl(s);
     const lines=[s.name];
     if(addr) lines.push(addr);
+    if(s.phone) lines.push("📞 "+s.phone);
+    if(s.hours) lines.push("🕒 "+s.hours);
     if(s.notes) lines.push("", s.notes);
     lines.push("", `Directions: ${url}`, `— Shared from Cigar Log`);
     const text=lines.join("\n");
@@ -2756,6 +2765,8 @@
     $("#s_name").value=s?s.name||"":"";
     $("#s_address").value=s?s.address||"":"";
     $("#s_city").value=s?s.city||"":"";
+    $("#s_phone").value=s?s.phone||"":"";
+    $("#s_hours").value=s?s.hours||"":"";
     $("#s_notes").value=s?s.notes||"":"";
     shopLoc = (s && s.lat!=null) ? {lat:s.lat,lng:s.lng} : null;
     setLocStatus(shopLoc?"Location saved ✓":"", !!shopLoc);
@@ -2810,6 +2821,12 @@
       : `<div class="shopd-photo-ph"><img src="icon-app.svg?v=65" alt=""></div>`;
     let dist="";
     if(myLoc && s.lat!=null && s.lng!=null){ const d=haversineMi(myLoc,{lat:s.lat,lng:s.lng}); dist=`<div class="shopd-dist">${d<0.1?"You're here":d.toFixed(1)+" mi away"}</div>`; }
+    const telHref = s.phone ? ("tel:"+String(s.phone).replace(/[^\d+]/g,"")) : "";
+    const callBtn = s.phone ? `<a class="shopd-btn" href="${telHref}">📞 Call</a>` : "";
+    const contact = (s.hours||s.phone) ? `<div class="shopd-contact">
+        ${s.hours?`<div class="sc-row"><span class="sc-k">Hours</span><span class="sc-v">${esc(s.hours)}</span></div>`:""}
+        ${s.phone?`<div class="sc-row"><span class="sc-k">Phone</span><a class="sc-v" href="${telHref}">${esc(s.phone)}</a></div>`:""}
+      </div>` : "";
     $("#shopDetailBody").innerHTML=`
       ${photo}
       <div class="shopd-name">${esc(s.name)}</div>
@@ -2817,9 +2834,11 @@
       ${dist}
       <div class="shopd-actions">
         <a class="shopd-btn" href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">Directions ›</a>
+        ${callBtn}
         <button class="shopd-btn" id="shopDetailShare">⤴ Share</button>
         ${mine?`<button class="shopd-btn" id="shopDetailEdit">✎ Edit</button>`:""}
       </div>
+      ${contact}
       ${s.notes?`<div class="notes-block"><span class="k">Notes</span>${esc(s.notes)}</div>`:`<div class="notes-block" style="color:var(--faint)">No notes.</div>`}`;
     const sh=$("#shopDetailShare"); if(sh) sh.addEventListener("click",()=>shareShop(id));
     const ed=$("#shopDetailEdit"); if(ed) ed.addEventListener("click",()=>{ closeShopDetail(); openShopForm(id); });
@@ -2864,6 +2883,7 @@
     const name=$("#s_name").value.trim();
     if(!name){ toast("Enter a shop name"); return; }
     const address=$("#s_address").value.trim(), city=$("#s_city").value.trim(), notes=$("#s_notes").value.trim();
+    const phone=$("#s_phone").value.trim(), hours=$("#s_hours").value.trim();
     const btn=$("#shopSave"); btn.disabled=true; btn.textContent="Saving…";
     try{
       let loc=shopLoc;
@@ -2887,21 +2907,31 @@
       }
       // Admin editing any shop goes through the admin function (bypasses the per-owner rule)
       if(shopAdminMode){
-        await adminCall("shop-update", { id:shopEditingId, name, address, city, notes, lat:loc?loc.lat:null, lng:loc?loc.lng:null, photo_path });
+        await adminCall("shop-update", { id:shopEditingId, name, address, city, notes, phone, hours, lat:loc?loc.lat:null, lng:loc?loc.lng:null, photo_path });
         closeShopForm(); await loadAdminShops(); toast("Shop saved ✓");
         return;
       }
-      const row={ name, address, city, notes, lat:loc?loc.lat:null, lng:loc?loc.lng:null, created_by:session.user.id, photo_path };
-      let saveErr=null;
-      if(shopEditingId){ const { error }=await sb.from("shops").update(row).eq("id",shopEditingId); saveErr=error; }
-      else { const { error }=await sb.from("shops").insert(row); saveErr=error; }
-      // If the photo_path column doesn't exist yet, save the rest so nothing is lost
-      if(saveErr && /photo_path|column .* does not exist|schema cache/i.test(saveErr.message||"")){
-        delete row.photo_path;
-        if(shopEditingId){ const { error }=await sb.from("shops").update(row).eq("id",shopEditingId); if(error) throw error; }
-        else { const { error }=await sb.from("shops").insert(row); if(error) throw error; }
-        toast("Saved — but photos need supabase-shop-photos.sql run once.", true);
-      } else if(saveErr){ throw saveErr; }
+      const row={ name, address, city, notes, phone, hours, lat:loc?loc.lat:null, lng:loc?loc.lng:null, created_by:session.user.id, photo_path };
+      // Newer optional columns (photo_path, phone, hours) may not exist in the DB
+      // yet. If a write fails because a column is missing, drop just that column
+      // and retry so the rest of the shop still saves.
+      const optionalCols=["photo_path","phone","hours"];
+      const writeShop=r => shopEditingId
+        ? sb.from("shops").update(r).eq("id",shopEditingId)
+        : sb.from("shops").insert(r);
+      let attempt=Object.assign({},row), saveErr=null, droppedCol=false;
+      for(let i=0;i<=optionalCols.length;i++){
+        const { error }=await writeShop(attempt);
+        if(!error){ saveErr=null; break; }
+        saveErr=error; const m=error.message||"";
+        if(!/does not exist|schema cache|column/i.test(m)) break;
+        const col=optionalCols.find(c=>c in attempt && new RegExp("\\b"+c+"\\b","i").test(m))
+                || optionalCols.find(c=>c in attempt);
+        if(!col) break;
+        delete attempt[col]; droppedCol=true;
+      }
+      if(saveErr) throw saveErr;
+      if(droppedCol) toast("Saved — run supabase-shop-contact.sql once to enable phone & hours.", true);
       closeShopForm(); await loadShops(); toast("Shop saved ✓");
     }catch(err){ toast((err&&err.message)||"Couldn't save shop"); }
     finally{ btn.disabled=false; btn.textContent="Save Shop"; }
