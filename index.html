@@ -529,11 +529,9 @@
   .shopd-name{font-size:24px;font-weight:700;color:var(--text)}
   .shopd-addr{font-size:15px;color:var(--muted);margin-top:4px}
   .shopd-dist{font-size:13.5px;color:var(--accent-text);font-weight:700;margin-top:6px}
-  .shopd-contact{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:9px}
-  .shopd-contact .sc-row{display:flex;gap:12px;font-size:15px;align-items:baseline}
-  .shopd-contact .sc-k{flex:0 0 52px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-  .shopd-contact .sc-v{color:var(--text);word-break:break-word;white-space:pre-wrap}
-  .shopd-contact a.sc-v{color:var(--accent-text);text-decoration:none;font-weight:600}
+  .shopd-contact-line{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:6px;font-size:15px}
+  .shopd-contact-line .sc-phone{color:var(--accent-text);text-decoration:none;font-weight:600;white-space:nowrap}
+  .shopd-contact-line .sc-hours{color:var(--muted)}
   .shopd-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
   .shopd-btn{display:inline-flex;align-items:center;background:linear-gradient(180deg,var(--gold-soft),var(--gold-dim));color:var(--btn-ink);border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
   .shopd-btn:active{transform:translateY(1px)}
@@ -1423,7 +1421,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.06-179";
+  const APP_VERSION = "2026.12.06-180";
   // Friendly release label shown to users (the BETA badge comes off and this
   // becomes "v1.0.0" at launch). APP_VERSION above stays the internal build.
   const RELEASE_LABEL = "v1.0.0 Beta";
@@ -2735,7 +2733,7 @@
     const url=mapsUrl(s);
     const lines=[s.name];
     if(addr) lines.push(addr);
-    if(s.phone) lines.push("📞 "+s.phone);
+    if(s.phone) lines.push("📞 "+fmtPhone(s.phone));
     if(s.hours) lines.push("🕒 "+s.hours);
     if(s.notes) lines.push("", s.notes);
     lines.push("", `Directions: ${url}`, `— Shared from Cigar Log`);
@@ -2812,6 +2810,15 @@
     setShopPhotoPreview("");
   }
   function closeShopForm(){ $("#shopFormOverlay").classList.remove("open"); shopEditingId=null; shopAdminMode=false; }
+  // US phone -> "(###) ###-####". Anything that isn't a 10-digit number
+  // (or 11 digits starting with 1) is shown exactly as it was entered.
+  function fmtPhone(raw){
+    if(!raw) return "";
+    let d=String(raw).replace(/\D/g,"");
+    if(d.length===11 && d[0]==="1") d=d.slice(1);
+    if(d.length===10) return "("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6);
+    return String(raw).trim();
+  }
   function openShopDetail(id){
     const s=shops.find(x=>x.id===id); if(!s) return;
     const addr=[s.address,s.city].filter(Boolean).join(", ");
@@ -2822,15 +2829,14 @@
     let dist="";
     if(myLoc && s.lat!=null && s.lng!=null){ const d=haversineMi(myLoc,{lat:s.lat,lng:s.lng}); dist=`<div class="shopd-dist">${d<0.1?"You're here":d.toFixed(1)+" mi away"}</div>`; }
     const telHref = s.phone ? ("tel:"+String(s.phone).replace(/[^\d+]/g,"")) : "";
+    const phoneFmt = fmtPhone(s.phone);
     const callBtn = s.phone ? `<a class="shopd-btn" href="${telHref}">📞 Call</a>` : "";
-    const contact = (s.hours||s.phone) ? `<div class="shopd-contact">
-        ${s.hours?`<div class="sc-row"><span class="sc-k">Hours</span><span class="sc-v">${esc(s.hours)}</span></div>`:""}
-        ${s.phone?`<div class="sc-row"><span class="sc-k">Phone</span><a class="sc-v" href="${telHref}">${esc(s.phone)}</a></div>`:""}
-      </div>` : "";
+    const contactLine = (phoneFmt||s.hours) ? `<div class="shopd-contact-line">${phoneFmt?`<a class="sc-phone" href="${telHref}">${esc(phoneFmt)}</a>`:""}${s.hours?`<span class="sc-hours">${esc(s.hours)}</span>`:""}</div>` : "";
     $("#shopDetailBody").innerHTML=`
       ${photo}
       <div class="shopd-name">${esc(s.name)}</div>
       ${addr?`<div class="shopd-addr">${esc(addr)}</div>`:""}
+      ${contactLine}
       ${dist}
       <div class="shopd-actions">
         <a class="shopd-btn" href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">Directions ›</a>
@@ -2838,7 +2844,6 @@
         <button class="shopd-btn" id="shopDetailShare">⤴ Share</button>
         ${mine?`<button class="shopd-btn" id="shopDetailEdit">✎ Edit</button>`:""}
       </div>
-      ${contact}
       ${s.notes?`<div class="notes-block"><span class="k">Notes</span>${esc(s.notes)}</div>`:`<div class="notes-block" style="color:var(--faint)">No notes.</div>`}`;
     const sh=$("#shopDetailShare"); if(sh) sh.addEventListener("click",()=>shareShop(id));
     const ed=$("#shopDetailEdit"); if(ed) ed.addEventListener("click",()=>{ closeShopDetail(); openShopForm(id); });
@@ -2883,7 +2888,7 @@
     const name=$("#s_name").value.trim();
     if(!name){ toast("Enter a shop name"); return; }
     const address=$("#s_address").value.trim(), city=$("#s_city").value.trim(), notes=$("#s_notes").value.trim();
-    const phone=$("#s_phone").value.trim(), hours=$("#s_hours").value.trim();
+    const phone=fmtPhone($("#s_phone").value.trim()), hours=$("#s_hours").value.trim();
     const btn=$("#shopSave"); btn.disabled=true; btn.textContent="Saving…";
     try{
       let loc=shopLoc;
@@ -3236,6 +3241,7 @@
   $("#shopSave").addEventListener("click",saveShop);
   $("#shopDelete").addEventListener("click",deleteShop);
   $("#s_locBtn").addEventListener("click",useCurrentLoc);
+  $("#s_phone").addEventListener("blur",e=>{ e.target.value=fmtPhone(e.target.value); });
   $("#s_photoPick").addEventListener("click",()=>$("#s_photoInput").click());
   $("#s_photoInput").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; if(f) onShopPhotoPicked(f); });
   $("#s_photoRemove").addEventListener("click",e=>{ e.stopPropagation(); removeShopPhoto(); });
