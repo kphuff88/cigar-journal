@@ -545,6 +545,9 @@
   .paste-btn:active{transform:translateY(1px)}
   .shop-card .sname{font-size:17px;font-weight:600}
   .shop-card .saddr{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .shop-card .scontact{display:flex;flex-wrap:wrap;gap:3px 20px;margin-top:4px;font-size:13.5px}
+  .shop-card .scontact .sc-phone{color:var(--accent-text);font-weight:600;white-space:nowrap}
+  .shop-card .scontact .sc-hours{color:var(--muted)}
   .shop-card .shop-note{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45;white-space:pre-wrap}
   .shop-card .srow{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:10px;flex-wrap:wrap}
   .shop-card .sdist{font-size:12.5px;color:var(--accent-text);font-weight:700;white-space:nowrap}
@@ -1421,7 +1424,7 @@
   const VAPID_PUBLIC = "BMcRht2LsjzfQyGFPJAbsMcz93_lIlvxNZGJoKLXZ5SCDVvR8WRewRUsjFMQyEHP32731yCDpQLWwZltkfmxvUI";
 
   /* ---- App version (BUMP THIS AND version.txt TOGETHER on each release) ---- */
-  const APP_VERSION = "2026.12.06-180";
+  const APP_VERSION = "2026.12.06-181";
   // Friendly release label shown to users (the BETA badge comes off and this
   // becomes "v1.0.0" at launch). APP_VERSION above stays the internal build.
   const RELEASE_LABEL = "v1.0.0 Beta";
@@ -2715,11 +2718,14 @@
       const sphoto = s.photo_path
         ? `<img class="sphoto" src="${esc(shopPhotoURL(s.photo_path))}" alt="${esc(s.name)}" loading="lazy">`
         : `<img class="sphoto" src="icon-app.svg?v=65" alt="${esc(s.name)}" loading="lazy">`;
+      const phoneFmt=fmtPhone(s.phone);
+      const contactLine=(phoneFmt||s.hours)?`<div class="scontact">${phoneFmt?`<span class="sc-phone">${esc(phoneFmt)}</span>`:""}${s.hours?`<span class="sc-hours">${esc(s.hours)}</span>`:""}</div>`:"";
       return `<div class="shop-card" data-shopid="${esc(s.id)}">
         ${sphoto}
         <div class="sbody">
           <div class="sname">${esc(s.name)}</div>
           ${addr?`<div class="saddr">${esc(addr)}</div>`:""}
+          ${contactLine}
           ${dist?`<div class="srow">${dist}</div>`:""}
         </div>
       </div>`;
